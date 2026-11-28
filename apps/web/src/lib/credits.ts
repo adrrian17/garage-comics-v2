@@ -30,3 +30,21 @@ export const linkLabel = (href: string) => {
     return href;
   }
 };
+
+/** Pairs each Collaborator with a key that stays unique even when the same name and role are stored twice. */
+export const keyedCollaborators = <
+  T extends Pick<Collaborator, "name" | "role">,
+>(
+  collaborators: T[]
+) => {
+  const seen = new Map<string, number>();
+
+  return collaborators.map((collaborator) => {
+    const pair = JSON.stringify([collaborator.name, collaborator.role]);
+    const previous = seen.get(pair) ?? 0;
+
+    seen.set(pair, previous + 1);
+
+    return { key: `${pair}#${previous}`, collaborator };
+  });
+};

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { collaboratorNames, linkLabel } from "./credits";
+import { collaboratorNames, keyedCollaborators, linkLabel } from "./credits";
 
 const person = (name: string) => ({ name, role: "Color", links: [] });
 
@@ -46,5 +46,24 @@ describe(linkLabel, () => {
 
   it("falls back to the raw link when it is not a URL", () => {
     expect(linkLabel("no es un link")).toBe("no es un link");
+  });
+});
+
+describe(keyedCollaborators, () => {
+  it("gives repeated pairs distinct keys and keeps every Collaborator", () => {
+    const list = [person("Ana"), person("Ana"), person("Luis")];
+    const keyed = keyedCollaborators(list);
+
+    expect(new Set(keyed.map(({ key }) => key)).size).toBe(3);
+    expect(keyed.map(({ collaborator }) => collaborator)).toStrictEqual(list);
+  });
+
+  it("tells apart pairs that would join into the same text", () => {
+    const keyed = keyedCollaborators([
+      { name: "a-b", role: "c" },
+      { name: "a", role: "b-c" },
+    ]);
+
+    expect(new Set(keyed.map(({ key }) => key)).size).toBe(2);
   });
 });

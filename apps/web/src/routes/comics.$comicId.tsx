@@ -7,7 +7,11 @@ import { SectionRule } from "@/components/page-intro";
 import { SalesClosed } from "@/components/sales-closed";
 import { COMIC_ID_MAX_LENGTH, getComicPage } from "@/functions/catalog";
 import { getActiveEdition } from "@/functions/editions";
-import { collaboratorNames, linkLabel } from "@/lib/credits";
+import {
+  collaboratorNames,
+  keyedCollaborators,
+  linkLabel,
+} from "@/lib/credits";
 import { formatMxn } from "@/lib/format";
 import type { SellableComic } from "@/server/catalog";
 
@@ -33,9 +37,9 @@ const Credits = ({ comic }: { comic: SellableComic }) => (
         </Link>
         <span className="text-muted-foreground text-sm">Autor</span>
       </li>
-      {comic.collaborators.map((collaborator) => (
+      {keyedCollaborators(comic.collaborators).map(({ key, collaborator }) => (
         <li
-          key={`${collaborator.name}-${collaborator.role}`}
+          key={key}
           className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 py-4"
         >
           <div className="min-w-0">
