@@ -211,7 +211,7 @@ const collaboratorInput = z.object({
     ),
   links: z
     .array(optionalHttpUrl("El link de un Colaborador"))
-    .transform((links) => links.filter((link) => link !== null))
+    .transform((links) => [...new Set(links.filter((link) => link !== null))])
     .pipe(
       z
         .array(z.string())
@@ -225,7 +225,8 @@ const collaboratorInput = z.object({
 export const DUPLICATE_COLLABORATOR_MESSAGE =
   "Ya acreditaste a este Colaborador con el mismo rol.";
 
-const normalizeCredit = (text: string) =>
+/** A name or role as people mean it: ignoring case, accents and spacing. */
+export const normalizeCredit = (text: string) =>
   text
     .normalize("NFD")
     .replaceAll(/\p{M}/gu, "")

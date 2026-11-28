@@ -247,7 +247,7 @@ const ComicCard = ({
                 ({ key, collaborator }) => (
                   <li key={key}>
                     {collaborator.name} ({collaborator.role})
-                    {collaborator.links.map((link) => (
+                    {[...new Set(collaborator.links)].map((link) => (
                       <span key={link}>
                         {" · "}
                         <a

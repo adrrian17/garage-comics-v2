@@ -35,6 +35,25 @@ describe(collaboratorNames, () => {
       )
     ).toBe("Luis, Sofía y 2 más");
   });
+
+  it("names a person credited in several roles once, as first written", () => {
+    expect(
+      collaboratorNames([
+        person("Sofía Ruiz"),
+        person("Luis"),
+        person(" sofia  ruiz"),
+      ])
+    ).toBe("Sofía Ruiz y Luis");
+  });
+
+  it("counts each person once past the limit", () => {
+    expect(
+      collaboratorNames(
+        [person("Luis"), person("Luis"), person("Sofía"), person("Iván")],
+        1
+      )
+    ).toBe("Luis y 2 más");
+  });
 });
 
 describe(linkLabel, () => {

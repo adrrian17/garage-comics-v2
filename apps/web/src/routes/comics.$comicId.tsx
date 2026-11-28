@@ -46,7 +46,7 @@ const Credits = ({ comic }: { comic: SellableComic }) => (
             <p className="font-medium wrap-anywhere">{collaborator.name}</p>
             {collaborator.links.length === 0 ? null : (
               <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                {collaborator.links.map((href) => (
+                {[...new Set(collaborator.links)].map((href) => (
                   <li key={href}>
                     <a
                       href={href}

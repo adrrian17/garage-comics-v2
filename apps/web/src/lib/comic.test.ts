@@ -220,6 +220,23 @@ describe("the content of a comic", () => {
     });
   });
 
+  it("keeps each link of a Collaborator once", () => {
+    const parsed = comicInput.parse({
+      ...valid,
+      collaborators: [
+        {
+          name: "Ana",
+          role: "Color",
+          links: ["https://ana.example", " https://ana.example "],
+        },
+      ],
+    });
+
+    expect(parsed.collaborators[0]?.links).toStrictEqual([
+      "https://ana.example",
+    ]);
+  });
+
   it.each([
     ["a blank title", { title: "  " }],
     ["a blank description", { description: "" }],
