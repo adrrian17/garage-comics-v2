@@ -211,7 +211,7 @@ const collaboratorInput = z.object({
     ),
   links: z
     .array(optionalHttpUrl("El link de un Colaborador"))
-    .transform((links) => links.filter((link) => link !== null))
+    .transform((links) => [...new Set(links.filter((link) => link !== null))])
     .pipe(
       z
         .array(z.string())
@@ -221,6 +221,44 @@ const collaboratorInput = z.object({
         )
     ),
 });
+
+export const DUPLICATE_COLLABORATOR_MESSAGE =
+  "Ya acreditaste a este Colaborador con el mismo rol.";
+
+/** A name or role as people mean it: ignoring case, accents and spacing. */
+export const normalizeCredit = (text: string) =>
+  text
+    .normalize("NFD")
+    .replaceAll(/\p{M}/gu, "")
+    .trim()
+    .replaceAll(/\s+/gu, " ")
+    .toLocaleLowerCase("es-MX");
+
+/** The positions of Collaborators who repeat an earlier one: same name and role, ignoring case, accents and spacing. Blank entries never repeat. */
+export const repeatedCollaborators = (
+  collaborators: Pick<Collaborator, "name" | "role">[]
+) => {
+  const seen = new Set<string>();
+  const repeated = new Set<number>();
+
+  for (const [index, { name, role }] of collaborators.entries()) {
+    const identity = [normalizeCredit(name), normalizeCredit(role)];
+
+    if (identity.includes("")) {
+      continue;
+    }
+
+    const key = JSON.stringify(identity);
+
+    if (seen.has(key)) {
+      repeated.add(index);
+    }
+
+    seen.add(key);
+  }
+
+  return repeated;
+};
 
 export const comicInput = z.object({
   title: z
@@ -257,7 +295,16 @@ export const comicInput = z.object({
     .max(
       COLLABORATORS_MAX,
       `Puedes acreditar hasta ${COLLABORATORS_MAX} Colaboradores.`
-    ),
+    )
+    .superRefine((collaborators, context) => {
+      for (const index of repeatedCollaborators(collaborators)) {
+        context.addIssue({
+          code: "custom",
+          message: DUPLICATE_COLLABORATOR_MESSAGE,
+          path: [index, "name"],
+        });
+      }
+    }),
 });
 
 export type ComicInput = z.output<typeof comicInput>;

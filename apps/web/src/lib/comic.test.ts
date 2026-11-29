@@ -11,6 +11,7 @@ import {
   offeredStatus,
   pageCountError,
   planParts,
+  repeatedCollaborators,
   sniffMatches,
   statusAfterEdit,
 } from "./comic";
@@ -219,6 +220,23 @@ describe("the content of a comic", () => {
     });
   });
 
+  it("keeps each link of a Collaborator once", () => {
+    const parsed = comicInput.parse({
+      ...valid,
+      collaborators: [
+        {
+          name: "Ana",
+          role: "Color",
+          links: ["https://ana.example", " https://ana.example "],
+        },
+      ],
+    });
+
+    expect(parsed.collaborators[0]?.links).toStrictEqual([
+      "https://ana.example",
+    ]);
+  });
+
   it.each([
     ["a blank title", { title: "  " }],
     ["a blank description", { description: "" }],
@@ -241,6 +259,24 @@ describe("the content of a comic", () => {
       { collaborators: [{ name: "Ana", role: "Color", links: ["ana.com"] }] },
     ],
     [
+      "the same Collaborator twice",
+      {
+        collaborators: [
+          { name: "Ana", role: "Color", links: [] },
+          { name: "Ana", role: "Color", links: [] },
+        ],
+      },
+    ],
+    [
+      "the same Collaborator with other case, accents and spacing",
+      {
+        collaborators: [
+          { name: "Sofía Ruiz", role: "Color", links: [] },
+          { name: " sofia   RUIZ ", role: "color", links: [] },
+        ],
+      },
+    ],
+    [
       "more than ten Collaborators",
       {
         collaborators: Array.from({ length: 11 }, () => ({
@@ -252,6 +288,56 @@ describe("the content of a comic", () => {
     ],
   ] as const)("refuses %s", (_case, change) => {
     expect(comicInput.safeParse({ ...valid, ...change }).success).toBeFalsy();
+  });
+
+  it("accepts the same name with a different role", () => {
+    const collaborators = [
+      { name: "Ana", role: "Guion", links: [] },
+      { name: "Ana", role: "Color", links: [] },
+    ];
+
+    expect(
+      comicInput.parse({ ...valid, collaborators }).collaborators
+    ).toStrictEqual(collaborators);
+  });
+
+  it("points the refusal at the repeated Collaborator's name", () => {
+    const result = comicInput.safeParse({
+      ...valid,
+      collaborators: [
+        { name: "Ana", role: "Color", links: [] },
+        { name: "Ana", role: "Color", links: [] },
+      ],
+    });
+
+    expect(result.error?.issues[0]?.path).toStrictEqual([
+      "collaborators",
+      1,
+      "name",
+    ]);
+  });
+});
+
+describe(repeatedCollaborators, () => {
+  it("flags only the later entry", () => {
+    expect(
+      repeatedCollaborators([
+        { name: "Ana", role: "Color" },
+        { name: "Luis", role: "Color" },
+        { name: "ana", role: "COLOR" },
+      ])
+    ).toStrictEqual(new Set([2]));
+  });
+
+  it("ignores blank entries", () => {
+    expect(
+      repeatedCollaborators([
+        { name: "", role: "Color" },
+        { name: " ", role: "Color" },
+        { name: "Ana", role: "" },
+        { name: "Ana", role: " " },
+      ])
+    ).toStrictEqual(new Set());
   });
 });
 

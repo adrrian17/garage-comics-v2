@@ -44,6 +44,7 @@ import {
   editionSlotLabels,
 } from "@/lib/comic";
 import type { Decision } from "@/lib/comic";
+import { keyedCollaborators } from "@/lib/credits";
 import { editionPhaseLabels } from "@/lib/edition";
 import { formatMxn } from "@/lib/format";
 
@@ -242,24 +243,26 @@ const ComicCard = ({
           </p>
           {comic.collaborators.length === 0 ? null : (
             <ul className="text-sm">
-              {comic.collaborators.map((collaborator) => (
-                <li key={`${collaborator.name}-${collaborator.role}`}>
-                  {collaborator.name} ({collaborator.role})
-                  {collaborator.links.map((link) => (
-                    <span key={link}>
-                      {" · "}
-                      <a
-                        href={link}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="underline"
-                      >
-                        {new URL(link).hostname}
-                      </a>
-                    </span>
-                  ))}
-                </li>
-              ))}
+              {keyedCollaborators(comic.collaborators).map(
+                ({ key, collaborator }) => (
+                  <li key={key}>
+                    {collaborator.name} ({collaborator.role})
+                    {[...new Set(collaborator.links)].map((link) => (
+                      <span key={link}>
+                        {" · "}
+                        <a
+                          href={link}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline"
+                        >
+                          {new URL(link).hostname}
+                        </a>
+                      </span>
+                    ))}
+                  </li>
+                )
+              )}
             </ul>
           )}
           {comic.pdfUrl === null ? (

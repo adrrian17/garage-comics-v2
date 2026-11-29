@@ -8,6 +8,7 @@ import { Button } from "@garage-comics/ui/components/button";
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   FieldLegend,
@@ -28,8 +29,10 @@ import {
   COLLABORATOR_NAME_MAX_LENGTH,
   COLLABORATOR_ROLE_MAX_LENGTH,
   DESCRIPTION_MAX_LENGTH,
+  DUPLICATE_COLLABORATOR_MESSAGE,
   GENRE_MAX_LENGTH,
   TITLE_MAX_LENGTH,
+  repeatedCollaborators,
 } from "@/lib/comic";
 
 type MyComics = Extract<
@@ -79,6 +82,8 @@ export const ComicForm = ({
   const [collaborators, setCollaborators] = useState(() =>
     (comic?.collaborators ?? []).map(toDraft)
   );
+
+  const repeated = repeatedCollaborators(collaborators);
 
   const changeCollaborator = (
     key: string,
@@ -251,6 +256,12 @@ export const ComicForm = ({
                 </FieldLabel>
                 <Input
                   id={`${formId}-collaborator-${index}-name`}
+                  aria-invalid={repeated.has(index)}
+                  aria-describedby={
+                    repeated.has(index)
+                      ? `${formId}-collaborator-${index}-name-error`
+                      : undefined
+                  }
                   maxLength={COLLABORATOR_NAME_MAX_LENGTH}
                   value={collaborator.name}
                   onChange={(event) => {
@@ -260,6 +271,11 @@ export const ComicForm = ({
                   }}
                   disabled={disabled}
                 />
+                {repeated.has(index) ? (
+                  <FieldError id={`${formId}-collaborator-${index}-name-error`}>
+                    {DUPLICATE_COLLABORATOR_MESSAGE}
+                  </FieldError>
+                ) : null}
               </Field>
               <Field>
                 <FieldLabel htmlFor={`${formId}-collaborator-${index}-role`}>
