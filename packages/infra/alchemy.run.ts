@@ -109,7 +109,8 @@ const requireSecret =
     return secret;
   };
 
-// The public domain production serves. Subdomains such as www are covered by the widget automatically.
+// The public domain production serves. Its zone must already be in the Cloudflare account, and the Turnstile widget
+// covers its subdomains, such as www, automatically.
 const PRODUCTION_DOMAIN = "garagecomics.mx";
 
 // Cloudflare's documented test keys: the widget always passes and siteverify accepts its token. Public, dev only.
@@ -121,8 +122,8 @@ const turnstileTestKeys = {
 };
 
 /**
- * The Worker's script name on a deployed stage, the Stripe webhook signing secrets it verifies deliveries with, and the
- * keys of the Turnstile widget on the Proposal form.
+ * The Worker's script name and custom domain on a deployed stage, the Stripe webhook signing secrets it verifies
+ * deliveries with, and the keys of the Turnstile widget on the Proposal form.
  *
  * A deployed stage names its Worker after the stage, so its workers.dev URL is known before the Worker exists. Its two
  * Stripe endpoints are created from that URL first and their secrets go into the Worker's env like any other value.
@@ -130,6 +131,9 @@ const turnstileTestKeys = {
  * Worker before that binding resolves, leaving both secrets empty. Stripe only delivers to public URLs, so `alchemy dev`
  * creates no endpoints and reads both secrets from .env. The Turnstile widget only accepts its stage's hostname, so dev
  * uses Cloudflare's test keys instead.
+ *
+ * Only `production` gets the custom domain; a custom domain becomes the Worker's `Cloudflare.Worker.URL`, so the app's
+ * links and Better Auth use it, while the Stripe endpoints stay on workers.dev, which keeps serving the Worker.
  */
 const deployedWorker = Effect.gen(function* deployedWorker() {
   const alchemyContext = yield* Effect.serviceOption(AlchemyContext);
@@ -137,6 +141,7 @@ const deployedWorker = Effect.gen(function* deployedWorker() {
   if (Option.isSome(alchemyContext) && alchemyContext.value.dev) {
     return {
       name: null,
+      domain: null,
       STRIPE_WEBHOOK_SECRET: Output.literal(
         yield* Config.Redacted("STRIPE_WEBHOOK_SECRET")
       ),
@@ -178,6 +183,13 @@ const deployedWorker = Effect.gen(function* deployedWorker() {
 
   return {
     name,
+    domain:
+      stage === "production"
+        ? {
+            name: PRODUCTION_DOMAIN,
+            redirects: [`www.${PRODUCTION_DOMAIN}`],
+          }
+        : null,
     TURNSTILE_SITE_KEY: turnstile.sitekey,
     TURNSTILE_SECRET_KEY: turnstile.secret,
     STRIPE_WEBHOOK_SECRET: Output.map(requireSecret("checkout-webhook"))(
@@ -195,6 +207,7 @@ export const web = Cloudflare.Website.Vite(
     Effect.map(
       ({
         name,
+        domain,
         STRIPE_WEBHOOK_SECRET,
         STRIPE_CONNECT_WEBHOOK_SECRET,
         TURNSTILE_SITE_KEY,
@@ -202,6 +215,8 @@ export const web = Cloudflare.Website.Vite(
       }) => ({
         // Unset under `alchemy dev`, which runs the Worker locally.
         name: Output.literal(name ?? undefined),
+        // Unset leaves custom domains unmanaged instead of detaching them.
+        domain: Output.literal(domain ?? undefined),
         rootDir: "../../apps/web",
         // Names the entry that exports the Watermarker class next to Start's handler, instead of relying on Start's virtual entry to re-export it.
         main: "src/server.ts",
