@@ -10,7 +10,7 @@ import { Input } from "@garage-comics/ui/components/input";
 import { Textarea } from "@garage-comics/ui/components/textarea";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { CalendarClock, PartyPopper } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { SubmitEvent } from "react";
 
 import { inlineLinkClass } from "@/components/help-page";
@@ -20,8 +20,10 @@ import {
   pageHeadingClass,
   pageLeadClass,
 } from "@/components/page-intro";
+import { Turnstile, turnstileScript } from "@/components/turnstile";
+import type { TurnstileStatus } from "@/components/turnstile";
 import { getActiveEdition } from "@/functions/editions";
-import { submitProposal } from "@/functions/proposals";
+import { getTurnstileSiteKey, submitProposal } from "@/functions/proposals";
 import { formatDateTime } from "@/lib/format";
 import {
   ABOUT_MAX_LENGTH,
@@ -49,6 +51,10 @@ const failureMessage = (result: SubmitResult, editionName: string) => {
       return `Ya tienes una propuesta abierta para ${editionName} con este correo. Te escribiremos en cuanto la revisemos.`;
     }
 
+    case "challenge": {
+      return "No pudimos confirmar que no eres un bot. Completa la verificación e intenta de nuevo.";
+    }
+
     case "closed": {
       return "Las propuestas para esta Edición ya cerraron.";
     }
@@ -69,13 +75,25 @@ const failureMessage = (result: SubmitResult, editionName: string) => {
 
 const ProposalForm = ({
   editionName,
+  turnstileSiteKey,
   onSent,
 }: {
   editionName: string;
+  turnstileSiteKey: string;
   onSent: (email: string) => void;
 }) => {
   const [failure, setFailure] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
+
+  const [turnstileStatus, setTurnstileStatus] =
+    useState<TurnstileStatus>("unverified");
+
+  // Each attempt spends the Turnstile token, so a failed one renders a fresh widget.
+  const [attempt, setAttempt] = useState(0);
+
+  const handleTurnstileStatus = useCallback((status: TurnstileStatus) => {
+    setTurnstileStatus(status);
+  }, []);
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -95,6 +113,8 @@ const ProposalForm = ({
     }
 
     setFailure(failureMessage(result, editionName));
+    setTurnstileStatus("unverified");
+    setAttempt((previous) => previous + 1);
   };
 
   return (
@@ -155,12 +175,29 @@ const ProposalForm = ({
             saber.
           </FieldDescription>
         </Field>
+        <Turnstile
+          key={attempt}
+          siteKey={turnstileSiteKey}
+          onStatusChange={handleTurnstileStatus}
+        />
+        {turnstileStatus === "unavailable" ? (
+          <Alert variant="destructive">
+            <AlertDescription>
+              No pudimos cargar la verificación contra bots. Revisa tu conexión
+              o desactiva el bloqueador de contenido y recarga la página.
+            </AlertDescription>
+          </Alert>
+        ) : null}
         {failure === null ? null : (
           <Alert variant="destructive">
             <AlertDescription>{failure}</AlertDescription>
           </Alert>
         )}
-        <Button type="submit" size="lg" disabled={isPending}>
+        <Button
+          type="submit"
+          size="lg"
+          disabled={isPending || turnstileStatus !== "verified"}
+        >
           {isPending ? "Mandando…" : "Mandar propuesta"}
         </Button>
       </FieldGroup>
@@ -219,7 +256,7 @@ const ClosedNotice = ({
 );
 
 const ProposalPage = () => {
-  const edition = Route.useLoaderData();
+  const { edition, turnstileSiteKey } = Route.useLoaderData();
   const [sentTo, setSentTo] = useState<string>();
 
   const content = () => {
@@ -273,7 +310,11 @@ const ProposalPage = () => {
           </dl>
         </div>
         <div className="panel p-6 sm:p-10">
-          <ProposalForm editionName={edition.name} onSent={setSentTo} />
+          <ProposalForm
+            editionName={edition.name}
+            turnstileSiteKey={turnstileSiteKey}
+            onSent={setSentTo}
+          />
         </div>
       </div>
     );
@@ -291,7 +332,14 @@ const ProposalPage = () => {
 };
 
 export const Route = createFileRoute("/propuesta")({
-  loader: async () => await getActiveEdition(),
+  loader: async () => {
+    const [edition, turnstileSiteKey] = await Promise.all([
+      getActiveEdition(),
+      getTurnstileSiteKey(),
+    ]);
+
+    return { edition, turnstileSiteKey };
+  },
   head: () => ({
     meta: [
       { title: "Manda tu propuesta · Garage Cómics" },
@@ -301,6 +349,7 @@ export const Route = createFileRoute("/propuesta")({
           "Manda tu propuesta para vender tus cómics en la próxima Edición de Garage Cómics. No necesitas cuenta y no cuesta nada.",
       },
     ],
+    scripts: [turnstileScript],
   }),
   component: ProposalPage,
 });

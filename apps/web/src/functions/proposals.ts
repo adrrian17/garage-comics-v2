@@ -1,6 +1,8 @@
 import type { edition } from "@garage-comics/db/schema/editions";
 import { proposal, proposalStatuses } from "@garage-comics/db/schema/editions";
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { env } from "cloudflare:workers";
 import { and, count, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
@@ -21,17 +23,37 @@ import {
 } from "@/server/email";
 import { registrationUrl } from "@/server/registrations";
 import { createDatabase } from "@/server/services";
+import { verifyTurnstile } from "@/server/turnstile";
+
+// The field Turnstile adds to the form it renders inside.
+const TURNSTILE_FIELD = "cf-turnstile-response";
+
+export const getTurnstileSiteKey = createServerFn({ method: "GET" }).handler(
+  () => env.TURNSTILE_SITE_KEY
+);
 
 export const submitProposal = createServerFn({ method: "POST" })
-  .validator((data: FormData) =>
-    proposalInput.safeParse(Object.fromEntries(data))
-  )
-  .handler(async ({ data }) => {
-    if (!data.success) {
+  .validator((data: FormData) => ({
+    proposal: proposalInput.safeParse(Object.fromEntries(data)),
+    turnstileToken: z.string().min(1).safeParse(data.get(TURNSTILE_FIELD)),
+  }))
+  .handler(async ({ data: { proposal: input, turnstileToken } }) => {
+    if (!input.success) {
       return {
         status: "invalid" as const,
-        message: data.error.issues[0]?.message,
+        message: input.error.issues[0]?.message,
       };
+    }
+
+    const isHuman =
+      turnstileToken.success &&
+      (await verifyTurnstile(
+        turnstileToken.data,
+        getRequest().headers.get("CF-Connecting-IP")
+      ));
+
+    if (!isHuman) {
+      return { status: "challenge" as const };
     }
 
     const db = createDatabase();
@@ -47,7 +69,7 @@ export const submitProposal = createServerFn({ method: "POST" })
     // The partial unique index refuses a second open Proposal for the same email.
     const [created] = await db
       .insert(proposal)
-      .values({ ...data.data, editionId: active.id })
+      .values({ ...input.data, editionId: active.id })
       .onConflictDoNothing()
       .returning({ id: proposal.id });
 
@@ -56,11 +78,11 @@ export const submitProposal = createServerFn({ method: "POST" })
     }
 
     await sendNotification({
-      to: data.data.email,
+      to: input.data.email,
       ...proposalReceivedEmail(active.name),
     });
 
-    return { status: "sent" as const, email: data.data.email };
+    return { status: "sent" as const, email: input.data.email };
   });
 
 export const listProposals = createServerFn({ method: "GET" })

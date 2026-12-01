@@ -10,7 +10,7 @@ import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
-import type * as Redacted from "effect/Redacted";
+import * as Redacted from "effect/Redacted";
 import "varlock/auto-load";
 // oxlint-enable sonarjs/no-wildcard-import
 
@@ -109,14 +109,24 @@ const requireSecret =
     return secret;
   };
 
+// Cloudflare's documented test keys: the widget always passes and siteverify accepts its token. Public, dev only.
+const turnstileTestKeys = {
+  TURNSTILE_SITE_KEY: Output.literal("1x00000000000000000000AA"),
+  TURNSTILE_SECRET_KEY: Output.literal(
+    Redacted.make("1x0000000000000000000000000000000AA")
+  ),
+};
+
 /**
- * The Worker's script name on a deployed stage, and the Stripe webhook signing secrets it verifies deliveries with.
+ * The Worker's script name on a deployed stage, the Stripe webhook signing secrets it verifies deliveries with, and the
+ * keys of the Turnstile widget on the Proposal form.
  *
  * A deployed stage names its Worker after the stage, so its workers.dev URL is known before the Worker exists. Its two
  * Stripe endpoints are created from that URL first and their secrets go into the Worker's env like any other value.
  * Endpoints built from the Worker's own `url` would need the secrets bound back afterwards, and Alchemy uploads the
  * Worker before that binding resolves, leaving both secrets empty. Stripe only delivers to public URLs, so `alchemy dev`
- * creates no endpoints and reads both secrets from .env.
+ * creates no endpoints and reads both secrets from .env. The Turnstile widget only accepts its stage's hostname, so dev
+ * uses Cloudflare's test keys instead.
  */
 const deployedWorker = Effect.gen(function* deployedWorker() {
   const alchemyContext = yield* Effect.serviceOption(AlchemyContext);
@@ -130,6 +140,7 @@ const deployedWorker = Effect.gen(function* deployedWorker() {
       STRIPE_CONNECT_WEBHOOK_SECRET: Output.literal(
         yield* Config.Redacted("STRIPE_CONNECT_WEBHOOK_SECRET")
       ),
+      ...turnstileTestKeys,
     };
   }
 
@@ -153,8 +164,15 @@ const deployedWorker = Effect.gen(function* deployedWorker() {
     connect: true,
   });
 
+  const turnstile = yield* Cloudflare.Turnstile.Widget("proposal-form", {
+    domains: [`${name}.${subdomain}.workers.dev`],
+    mode: "managed",
+  });
+
   return {
     name,
+    TURNSTILE_SITE_KEY: turnstile.sitekey,
+    TURNSTILE_SECRET_KEY: turnstile.secret,
     STRIPE_WEBHOOK_SECRET: Output.map(requireSecret("checkout-webhook"))(
       webhook.secret
     ),
@@ -168,7 +186,13 @@ export const web = Cloudflare.Website.Vite(
   "web",
   deployedWorker.pipe(
     Effect.map(
-      ({ name, STRIPE_WEBHOOK_SECRET, STRIPE_CONNECT_WEBHOOK_SECRET }) => ({
+      ({
+        name,
+        STRIPE_WEBHOOK_SECRET,
+        STRIPE_CONNECT_WEBHOOK_SECRET,
+        TURNSTILE_SITE_KEY,
+        TURNSTILE_SECRET_KEY,
+      }) => ({
         // Unset under `alchemy dev`, which runs the Worker locally.
         name: Output.literal(name ?? undefined),
         rootDir: "../../apps/web",
@@ -189,6 +213,8 @@ export const web = Cloudflare.Website.Vite(
           STRIPE_PUBLISHABLE_KEY: Config.String("STRIPE_PUBLISHABLE_KEY"),
           STRIPE_WEBHOOK_SECRET,
           STRIPE_CONNECT_WEBHOOK_SECRET,
+          TURNSTILE_SITE_KEY,
+          TURNSTILE_SECRET_KEY,
           // Empty outside development, where the Stripe SDK talks to Stripe itself.
           STRIPE_API_URL: Config.String("STRIPE_API_URL").pipe(
             Config.withDefault("")
