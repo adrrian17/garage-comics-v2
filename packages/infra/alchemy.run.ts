@@ -109,6 +109,9 @@ const requireSecret =
     return secret;
   };
 
+// The public domain production serves. Subdomains such as www are covered by the widget automatically.
+const PRODUCTION_DOMAIN = "garagecomics.mx";
+
 // Cloudflare's documented test keys: the widget always passes and siteverify accepts its token. Public, dev only.
 const turnstileTestKeys = {
   TURNSTILE_SITE_KEY: Output.literal("1x00000000000000000000AA"),
@@ -144,7 +147,8 @@ const deployedWorker = Effect.gen(function* deployedWorker() {
     };
   }
 
-  const name = `garage-comics-web-${yield* Stage}`;
+  const stage = yield* Stage;
+  const name = `garage-comics-web-${stage}`;
   // Alchemy reads the same variable to build the Worker's URL, so both agree.
   const subdomain = yield* Config.String("CLOUDFLARE_WORKERS_SUBDOMAIN");
   const url = `https://${name}.${subdomain}.workers.dev`;
@@ -165,7 +169,10 @@ const deployedWorker = Effect.gen(function* deployedWorker() {
   });
 
   const turnstile = yield* Cloudflare.Turnstile.Widget("proposal-form", {
-    domains: [`${name}.${subdomain}.workers.dev`],
+    domains: [
+      `${name}.${subdomain}.workers.dev`,
+      ...(stage === "production" ? [PRODUCTION_DOMAIN] : []),
+    ],
     mode: "managed",
   });
 
