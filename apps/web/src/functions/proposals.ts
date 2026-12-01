@@ -45,6 +45,14 @@ export const submitProposal = createServerFn({ method: "POST" })
       };
     }
 
+    const db = createDatabase();
+    const now = new Date();
+    const active = await findActiveEdition(db);
+
+    if (active === undefined || editionPhase(active, now) !== "proposals") {
+      return { status: "closed" as const };
+    }
+
     const isHuman =
       turnstileToken.success &&
       (await verifyTurnstile(
@@ -54,14 +62,6 @@ export const submitProposal = createServerFn({ method: "POST" })
 
     if (!isHuman) {
       return { status: "challenge" as const };
-    }
-
-    const db = createDatabase();
-    const now = new Date();
-    const active = await findActiveEdition(db);
-
-    if (active === undefined || editionPhase(active, now) !== "proposals") {
-      return { status: "closed" as const };
     }
 
     await expireStaleAcceptances(db, now);

@@ -113,8 +113,12 @@ const ProposalForm = ({
     }
 
     setFailure(failureMessage(result, editionName));
-    setTurnstileStatus("unverified");
-    setAttempt((previous) => previous + 1);
+
+    // `invalid` is refused before the token is checked, so the solved challenge still counts.
+    if (result.status !== "invalid") {
+      setTurnstileStatus("unverified");
+      setAttempt((previous) => previous + 1);
+    }
   };
 
   return (

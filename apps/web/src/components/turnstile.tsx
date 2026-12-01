@@ -109,14 +109,27 @@ export const Turnstile = ({
         });
       };
 
-      const renderWhenLoaded = async () => {
+      const loadedOrLate = async () => {
         try {
-          render(await waitForTurnstile());
+          return await waitForTurnstile();
         } catch {
           if (isMounted) {
             onStatusChange("unavailable");
           }
+
+          // A slow network can finish after the timeout; the widget still appears then.
+          const late = await turnstileLoaded();
+
+          if (isMounted) {
+            onStatusChange("unverified");
+          }
+
+          return late;
         }
+      };
+
+      const renderWhenLoaded = async () => {
+        render(await loadedOrLate());
       };
 
       void renderWhenLoaded();
