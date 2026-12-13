@@ -88,13 +88,18 @@ const flagForReview = async (
     orderItemId: row.orderItemId,
   });
 
+  // Only if nothing touched the row since it was read: a delivery that started sending meanwhile (the Author opened their account) stamps `firstAttemptAt` or moves `attempts` on, and a stale flag would invite a manual send next to an automatic one.
   await db
     .update(transfer)
     .set({ needsReviewReason: reason })
     .where(
       and(
         eq(transfer.orderItemId, row.orderItemId),
-        isNull(transfer.stripeTransferId)
+        isNull(transfer.stripeTransferId),
+        eq(transfer.attempts, row.attempts),
+        row.firstAttemptAt === null
+          ? isNull(transfer.firstAttemptAt)
+          : eq(transfer.firstAttemptAt, row.firstAttemptAt)
       )
     );
 
