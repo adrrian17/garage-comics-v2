@@ -2,10 +2,12 @@ import type { Stripe } from "stripe";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  authorShareCentavos,
   canReuseIdempotencyKey,
   reconcileTransfer,
   transferIdempotencyKey,
   transferParams,
+  transferState,
 } from "./transfers";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -113,5 +115,48 @@ describe(reconcileTransfer, () => {
         "item-1"
       )
     ).toBeUndefined();
+  });
+});
+
+describe(transferState, () => {
+  it("is sent once Stripe has the Transfer", () => {
+    expect(
+      transferState({
+        stripeTransferId: "tr_1",
+        needsReviewReason: null,
+      })
+    ).toBe("sent");
+  });
+
+  it("needs review when a person must look at it", () => {
+    expect(
+      transferState({
+        stripeTransferId: null,
+        needsReviewReason: "no_payment_intent",
+      })
+    ).toBe("needs_review");
+  });
+
+  it("is retrying when it is unsent and nobody has to look at it", () => {
+    expect(
+      transferState({ stripeTransferId: null, needsReviewReason: null })
+    ).toBe("retrying");
+  });
+
+  it("is sent even if a review reason is left over", () => {
+    expect(
+      transferState({
+        stripeTransferId: "tr_1",
+        needsReviewReason: "unknown_outcome_after_key_expiry",
+      })
+    ).toBe("sent");
+  });
+});
+
+describe(authorShareCentavos, () => {
+  it("is the price minus the Commission", () => {
+    expect(
+      authorShareCentavos({ priceCentavos: 9000, commissionCentavos: 900 })
+    ).toBe(8100);
   });
 });

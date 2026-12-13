@@ -10,6 +10,7 @@ import {
   CalendarClock,
   CalendarDays,
   FileText,
+  Send,
   ShieldCheck,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -18,6 +19,7 @@ import { listAdmins } from "@/functions/admins";
 import { getComicsInReviewCount } from "@/functions/comics-review";
 import { getActiveEdition } from "@/functions/editions";
 import { countPendingProposals } from "@/functions/proposals";
+import { getUnsentTransfers } from "@/functions/transfers";
 import { editionPhaseLabels } from "@/lib/edition";
 import { formatDate } from "@/lib/format";
 
@@ -25,16 +27,26 @@ const StatCard = ({
   label,
   icon: Icon,
   value,
+  to,
 }: {
   label: string;
   icon: LucideIcon;
   value: string | number;
+  to?: "/admin/envios";
 }) => (
   <Card className="[--card-spacing:--spacing(4)]">
     <CardHeader>
       <div className="text-muted-foreground flex items-center justify-between gap-2 text-sm">
         <CardTitle>
-          <span className="font-normal">{label}</span>
+          <span className="font-normal">
+            {to === undefined ? (
+              label
+            ) : (
+              <Link to={to} className="underline">
+                {label}
+              </Link>
+            )}
+          </span>
         </CardTitle>
         <Icon aria-hidden className="size-4 shrink-0" />
       </div>
@@ -46,7 +58,7 @@ const StatCard = ({
 );
 
 const AdminHome = () => {
-  const { edition, pendingProposals, comicsInReview, admins } =
+  const { edition, pendingProposals, comicsInReview, unsentTransfers, admins } =
     Route.useLoaderData();
 
   const { session } = Route.useRouteContext();
@@ -71,6 +83,12 @@ const AdminHome = () => {
           label="Propuestas pendientes"
           icon={FileText}
           value={pendingProposals}
+        />
+        <StatCard
+          label="Envíos de fondos sin enviar"
+          icon={Send}
+          value={unsentTransfers}
+          to="/admin/envios"
         />
         <StatCard
           label="Cómics por revisar"
@@ -119,11 +137,12 @@ const AdminHome = () => {
 
 export const Route = createFileRoute("/admin/")({
   loader: async () => {
-    const [edition, pendingProposals, comicsInReview, admins] =
+    const [edition, pendingProposals, comicsInReview, unsent, admins] =
       await Promise.all([
         getActiveEdition(),
         countPendingProposals(),
         getComicsInReviewCount(),
+        getUnsentTransfers(),
         listAdmins(),
       ]);
 
@@ -131,6 +150,7 @@ export const Route = createFileRoute("/admin/")({
       edition,
       pendingProposals,
       comicsInReview,
+      unsentTransfers: unsent.length,
       admins: admins.length,
     };
   },

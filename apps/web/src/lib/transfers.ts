@@ -1,3 +1,4 @@
+import type { TransferReviewReason } from "@garage-comics/db/schema/orders";
 import type { Stripe } from "stripe";
 
 // Stripe remembers an idempotency key for 24 hours. Past 23, a retry can no longer trust the key to return the first attempt's result, so it looks for that Transfer instead.
@@ -19,8 +20,28 @@ export const canReuseIdempotencyKey = (
   firstAttemptAt === null ||
   now.getTime() - firstAttemptAt.getTime() < IDEMPOTENCY_KEY_SAFE_MS;
 
+/** What the Author receives for one comic sold: the price minus the Commission snapshotted at checkout. */
+export const authorShareCentavos = (item: {
+  priceCentavos: number;
+  commissionCentavos: number;
+}) => item.priceCentavos - item.commissionCentavos;
+
+export type TransferState = "sent" | "needs_review" | "retrying";
+
+/** The one place that reads a Transfer's state off its columns. */
+export const transferState = (row: {
+  stripeTransferId: string | null;
+  needsReviewReason: TransferReviewReason | null;
+}): TransferState => {
+  if (row.stripeTransferId !== null) {
+    return "sent";
+  }
+
+  return row.needsReviewReason === null ? "retrying" : "needs_review";
+};
+
 /**
- * The Author's Transfer for one comic sold: the price minus the Commission snapshotted at checkout.
+ * The Author's Transfer for one comic sold.
  * It draws on the Order's charge, so the money reaches the Author only once that charge's funds are available.
  */
 export const transferParams = (
@@ -32,7 +53,7 @@ export const transferParams = (
   },
   target: { destination: string; chargeId: string }
 ): Stripe.TransferCreateParams => ({
-  amount: item.priceCentavos - item.commissionCentavos,
+  amount: authorShareCentavos(item),
   currency: "mxn",
   destination: target.destination,
   source_transaction: target.chargeId,

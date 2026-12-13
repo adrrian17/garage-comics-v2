@@ -1,0 +1,110 @@
+import type { TransferReviewReason } from "@garage-comics/db/schema/orders";
+import { Badge } from "@garage-comics/ui/components/badge";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@garage-comics/ui/components/empty";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@garage-comics/ui/components/table";
+import { createFileRoute } from "@tanstack/react-router";
+
+import { getUnsentTransfers } from "@/functions/transfers";
+import { formatMxn, formatShortDateTime } from "@/lib/format";
+import { centavosToPesos } from "@/lib/money";
+import type { TransferState } from "@/lib/transfers";
+
+type UnsentTransfer = Awaited<ReturnType<typeof getUnsentTransfers>>[number];
+
+const stateLabels = {
+  sent: "Enviado",
+  needs_review: "Necesita revisión",
+  retrying: "Reintentando",
+} as const satisfies Record<TransferState, string>;
+
+const stateBadges = {
+  sent: "default",
+  needs_review: "destructive",
+  retrying: "secondary",
+} as const satisfies Record<TransferState, string>;
+
+const reasonDetails = {
+  no_payment_intent:
+    "El pago llegó sin intención de pago de Stripe, así que no sabemos de qué cargo salen los fondos. Revisa la Compra en el Dashboard de Stripe.",
+  author_without_stripe_account:
+    "El Autor no tiene una cuenta de Stripe. Pídele que abra su cuenta en Mis pagos; el envío no se reintenta solo.",
+  unknown_outcome_after_key_expiry:
+    "No sabemos si el envío ya salió. Antes de enviar algo a mano, revisa los Envíos de fondos de la Compra en el Dashboard de Stripe.",
+} as const satisfies Record<TransferReviewReason, string>;
+
+const detail = (transfer: UnsentTransfer) =>
+  transfer.needsReviewReason === null
+    ? (transfer.lastError ?? "Aún no se ha intentado.")
+    : reasonDetails[transfer.needsReviewReason];
+
+const UnsentTransfersPage = () => {
+  const transfers = Route.useLoaderData();
+
+  if (transfers.length === 0) {
+    return (
+      <Empty>
+        <EmptyHeader>
+          <EmptyTitle>No hay Envíos de fondos pendientes</EmptyTitle>
+          <EmptyDescription>
+            Todos los Envíos de fondos de las Compras pagadas ya se enviaron.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    );
+  }
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Compra</TableHead>
+          <TableHead>Cómic</TableHead>
+          <TableHead>Autor</TableHead>
+          <TableHead>Monto</TableHead>
+          <TableHead>Estado</TableHead>
+          <TableHead>Detalle</TableHead>
+          <TableHead>Desde</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {transfers.map((transfer) => (
+          <TableRow key={transfer.orderItemId}>
+            <TableCell>{transfer.orderNumber}</TableCell>
+            <TableCell>{transfer.comicTitle}</TableCell>
+            <TableCell>{transfer.authorName}</TableCell>
+            <TableCell>
+              {formatMxn(centavosToPesos(transfer.authorShareCentavos))}
+            </TableCell>
+            <TableCell>
+              <Badge variant={stateBadges[transfer.state]}>
+                {stateLabels[transfer.state]}
+              </Badge>
+            </TableCell>
+            <TableCell className="max-w-md whitespace-normal">
+              {detail(transfer)}
+            </TableCell>
+            <TableCell>{formatShortDateTime(transfer.createdAt)}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+};
+
+export const Route = createFileRoute("/admin/envios")({
+  loader: async () => await getUnsentTransfers(),
+  head: () => ({ meta: [{ title: "Envíos de fondos · Garage Cómics" }] }),
+  component: UnsentTransfersPage,
+});
