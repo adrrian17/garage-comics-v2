@@ -2,17 +2,20 @@ import type { Database } from "@garage-comics/db";
 import { authorProfile } from "@garage-comics/db/schema/authors";
 import { editionComic } from "@garage-comics/db/schema/comics";
 import { order, orderItem, transfer } from "@garage-comics/db/schema/orders";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import type { TransferReviewReason } from "@garage-comics/db/schema/orders";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { log } from "evlog";
 import { Stripe } from "stripe";
 import { z } from "zod";
 
 import { formatOrderNumber } from "@/lib/order-number";
 import {
+  authorShareCentavos,
   canReuseIdempotencyKey,
   reconcileTransfer,
   transferIdempotencyKey,
   transferParams,
+  transferState,
 } from "@/lib/transfers";
 
 export type TransferStripe = Pick<Stripe, "paymentIntents" | "transfers">;
@@ -61,13 +64,46 @@ const markSent = async (
   // Only the first writer sticks, so two deliveries racing on the same Transfer cannot overwrite each other.
   await db
     .update(transfer)
-    .set({ stripeTransferId, lastError: null })
+    .set({ stripeTransferId, lastError: null, needsReviewReason: null })
     .where(
       and(
         eq(transfer.orderItemId, orderItemId),
         isNull(transfer.stripeTransferId)
       )
     );
+};
+
+// The reason goes to the log and to the row from this one value, so the Admin view and the log never disagree.
+const flagForReview = async (
+  db: Database,
+  row: UnsentTransfer,
+  orderId: string,
+  reason: TransferReviewReason
+): Promise<Outcome> => {
+  log.error({
+    action: "send_transfer",
+    reason,
+    orderId,
+    orderNumber: orderLabel(row),
+    orderItemId: row.orderItemId,
+  });
+
+  // Only if nothing touched the row since it was read: a delivery that started sending meanwhile (the Author opened their account) stamps `firstAttemptAt` or moves `attempts` on, and a stale flag would invite a manual send next to an automatic one.
+  await db
+    .update(transfer)
+    .set({ needsReviewReason: reason })
+    .where(
+      and(
+        eq(transfer.orderItemId, row.orderItemId),
+        isNull(transfer.stripeTransferId),
+        eq(transfer.attempts, row.attempts),
+        row.firstAttemptAt === null
+          ? isNull(transfer.firstAttemptAt)
+          : eq(transfer.firstAttemptAt, row.firstAttemptAt)
+      )
+    );
+
+  return "stuck";
 };
 
 const createTransfer = async (
@@ -86,10 +122,12 @@ const createTransfer = async (
   }
 
   // Saved before the call: if Stripe's answer is lost, a later delivery must know when the idempotency key was first used.
+  // Sending resumed (for example, the Author opened their Stripe account), so an earlier review flag no longer holds.
   await db
     .update(transfer)
     .set({
       firstAttemptAt: sql`coalesce(${transfer.firstAttemptAt}, ${now.getTime()})`,
+      needsReviewReason: null,
     })
     .where(eq(transfer.orderItemId, row.orderItemId));
 
@@ -147,15 +185,12 @@ const adoptExistingTransfer = async (
 
   if (existing === undefined) {
     // The first attempt may have succeeded with its answer lost, so creating another could pay the Author twice. A person checks the Transfers in the Stripe Dashboard.
-    log.error({
-      action: "send_transfer",
-      reason: "unknown_outcome_after_key_expiry",
+    return await flagForReview(
+      db,
+      row,
       orderId,
-      orderNumber: orderLabel(row),
-      orderItemId: row.orderItemId,
-    });
-
-    return "stuck";
+      "unknown_outcome_after_key_expiry"
+    );
   }
 
   await markSent(db, row.orderItemId, existing.id);
@@ -172,18 +207,14 @@ const sendOne = async (
 ): Promise<Outcome> => {
   if (row.paymentIntentId === null || row.accountId === null) {
     // Retrying cannot change what we already have: the payload came without a payment intent (the Stripe emulator sends none), or the Author never opened their Stripe account.
-    log.error({
-      action: "send_transfer",
-      reason:
-        row.paymentIntentId === null
-          ? "no_payment_intent"
-          : "author_without_stripe_account",
+    return await flagForReview(
+      db,
+      row,
       orderId,
-      orderNumber: orderLabel(row),
-      orderItemId: row.orderItemId,
-    });
-
-    return "stuck";
+      row.paymentIntentId === null
+        ? "no_payment_intent"
+        : "author_without_stripe_account"
+    );
   }
 
   try {
@@ -227,4 +258,41 @@ export const sendTransfers = async (
   );
 
   return outcomes.filter((outcome) => outcome === "retry").length;
+};
+
+/** Every Transfer of a paid Order that Stripe does not have yet, oldest first, for the Admin to follow up. */
+export const listUnsentTransfers = async (db: Database, now: Date) => {
+  const rows = await db
+    .select({
+      orderItemId: transfer.orderItemId,
+      // A paid Order always has a number (`order_paid_check`).
+      orderNumber: sql<number>`${order.number}`,
+      comicTitle: orderItem.title,
+      authorName: authorProfile.displayName,
+      priceCentavos: orderItem.priceCentavos,
+      commissionCentavos: orderItem.commissionCentavos,
+      stripeTransferId: transfer.stripeTransferId,
+      needsReviewReason: transfer.needsReviewReason,
+      lastError: transfer.lastError,
+      createdAt: transfer.createdAt,
+    })
+    .from(transfer)
+    .innerJoin(orderItem, eq(orderItem.id, transfer.orderItemId))
+    .innerJoin(order, eq(order.id, orderItem.orderId))
+    .innerJoin(editionComic, eq(editionComic.id, orderItem.editionComicId))
+    .innerJoin(authorProfile, eq(authorProfile.userId, editionComic.authorId))
+    .where(and(isNull(transfer.stripeTransferId), eq(order.status, "paid")))
+    .orderBy(asc(transfer.createdAt));
+
+  return rows.map(
+    ({ orderNumber, priceCentavos, commissionCentavos, ...row }) => ({
+      ...row,
+      orderNumber: formatOrderNumber(orderNumber),
+      authorShareCentavos: authorShareCentavos({
+        priceCentavos,
+        commissionCentavos,
+      }),
+      state: transferState(row, now),
+    })
+  );
 };

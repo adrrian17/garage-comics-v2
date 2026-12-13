@@ -93,6 +93,15 @@ export const orderItem = sqliteTable(
   ]
 );
 
+// Why a Transfer will not be sent without a person: retrying cannot fix any of these.
+export const transferReviewReasons = [
+  "no_payment_intent",
+  "author_without_stripe_account",
+  "unknown_outcome_after_key_expiry",
+] as const;
+
+export type TransferReviewReason = (typeof transferReviewReasons)[number];
+
 // The Transfer owed for one comic sold. The row exists from the moment the Order is paid; `stripeTransferId` stays null until Stripe has the Transfer.
 export const transfer = sqliteTable(
   "transfer",
@@ -105,6 +114,10 @@ export const transfer = sqliteTable(
     attempts: integer("attempts").default(0).notNull(),
     firstAttemptAt: integer("first_attempt_at", { mode: "timestamp_ms" }),
     lastError: text("last_error"),
+    // Set when a person must look at the Transfer; null while it is sent or still being retried.
+    needsReviewReason: text("needs_review_reason", {
+      enum: transferReviewReasons,
+    }),
     createdAt: createdAt(),
   },
   (table) => [

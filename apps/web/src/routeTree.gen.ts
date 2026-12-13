@@ -23,6 +23,7 @@ import { Route as AdminAdministradoresRouteImport } from './routes/admin/adminis
 import { Route as AdminComicsRouteImport } from './routes/admin/comics'
 import { Route as AdminComprasRouteImport } from './routes/admin/compras'
 import { Route as AdminEdicionesRouteImport } from './routes/admin/ediciones'
+import { Route as AdminEnviosRouteImport } from './routes/admin/envios'
 import { Route as AdminMisComicsRouteImport } from './routes/admin/mis-comics'
 import { Route as AdminMisVentasRouteImport } from './routes/admin/mis-ventas'
 import { Route as AdminPagosRouteImport } from './routes/admin/pagos'
@@ -113,6 +114,11 @@ const AdminComprasRoute = AdminComprasRouteImport.update({
 const AdminEdicionesRoute = AdminEdicionesRouteImport.update({
   id: '/ediciones',
   path: '/ediciones',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminEnviosRoute = AdminEnviosRouteImport.update({
+  id: '/envios',
+  path: '/envios',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminMisComicsRoute = AdminMisComicsRouteImport.update({
@@ -236,6 +242,7 @@ export interface FileRoutesByFullPath {
   '/admin/comics': typeof AdminComicsRoute
   '/admin/compras': typeof AdminComprasRoute
   '/admin/ediciones': typeof AdminEdicionesRoute
+  '/admin/envios': typeof AdminEnviosRoute
   '/admin/mis-comics': typeof AdminMisComicsRoute
   '/admin/mis-ventas': typeof AdminMisVentasRoute
   '/admin/pagos': typeof AdminPagosRoute
@@ -271,6 +278,7 @@ export interface FileRoutesByTo {
   '/admin/comics': typeof AdminComicsRoute
   '/admin/compras': typeof AdminComprasRoute
   '/admin/ediciones': typeof AdminEdicionesRoute
+  '/admin/envios': typeof AdminEnviosRoute
   '/admin/mis-comics': typeof AdminMisComicsRoute
   '/admin/mis-ventas': typeof AdminMisVentasRoute
   '/admin/pagos': typeof AdminPagosRoute
@@ -309,6 +317,7 @@ export interface FileRoutesById {
   '/admin/comics': typeof AdminComicsRoute
   '/admin/compras': typeof AdminComprasRoute
   '/admin/ediciones': typeof AdminEdicionesRoute
+  '/admin/envios': typeof AdminEnviosRoute
   '/admin/mis-comics': typeof AdminMisComicsRoute
   '/admin/mis-ventas': typeof AdminMisVentasRoute
   '/admin/pagos': typeof AdminPagosRoute
@@ -348,6 +357,7 @@ export interface FileRouteTypes {
     | '/admin/comics'
     | '/admin/compras'
     | '/admin/ediciones'
+    | '/admin/envios'
     | '/admin/mis-comics'
     | '/admin/mis-ventas'
     | '/admin/pagos'
@@ -383,6 +393,7 @@ export interface FileRouteTypes {
     | '/admin/comics'
     | '/admin/compras'
     | '/admin/ediciones'
+    | '/admin/envios'
     | '/admin/mis-comics'
     | '/admin/mis-ventas'
     | '/admin/pagos'
@@ -420,6 +431,7 @@ export interface FileRouteTypes {
     | '/admin/comics'
     | '/admin/compras'
     | '/admin/ediciones'
+    | '/admin/envios'
     | '/admin/mis-comics'
     | '/admin/mis-ventas'
     | '/admin/pagos'
@@ -565,6 +577,13 @@ declare module '@tanstack/react-router' {
       path: '/ediciones'
       fullPath: '/admin/ediciones'
       preLoaderRoute: typeof AdminEdicionesRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/envios': {
+      id: '/admin/envios'
+      path: '/envios'
+      fullPath: '/admin/envios'
+      preLoaderRoute: typeof AdminEnviosRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/mis-comics': {
@@ -722,6 +741,7 @@ interface AdminRouteRouteChildren {
   AdminComicsRoute: typeof AdminComicsRoute
   AdminComprasRoute: typeof AdminComprasRoute
   AdminEdicionesRoute: typeof AdminEdicionesRoute
+  AdminEnviosRoute: typeof AdminEnviosRoute
   AdminMisComicsRoute: typeof AdminMisComicsRoute
   AdminMisVentasRoute: typeof AdminMisVentasRoute
   AdminPagosRoute: typeof AdminPagosRoute
@@ -735,6 +755,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminComicsRoute: AdminComicsRoute,
   AdminComprasRoute: AdminComprasRoute,
   AdminEdicionesRoute: AdminEdicionesRoute,
+  AdminEnviosRoute: AdminEnviosRoute,
   AdminMisComicsRoute: AdminMisComicsRoute,
   AdminMisVentasRoute: AdminMisVentasRoute,
   AdminPagosRoute: AdminPagosRoute,
