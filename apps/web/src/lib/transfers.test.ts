@@ -119,37 +119,53 @@ describe(reconcileTransfer, () => {
 });
 
 describe(transferState, () => {
+  const unsent = { stripeTransferId: null, needsReviewReason: null };
+
   it("is sent once Stripe has the Transfer", () => {
     expect(
-      transferState({
-        stripeTransferId: "tr_1",
-        needsReviewReason: null,
-      })
+      transferState(
+        { ...unsent, stripeTransferId: "tr_1", createdAt: hoursAgo(1) },
+        now
+      )
+    ).toBe("sent");
+  });
+
+  it("is sent even if a review reason is left over", () => {
+    expect(
+      transferState(
+        {
+          stripeTransferId: "tr_1",
+          needsReviewReason: "unknown_outcome_after_key_expiry",
+          createdAt: hoursAgo(100),
+        },
+        now
+      )
     ).toBe("sent");
   });
 
   it("needs review when a person must look at it", () => {
     expect(
-      transferState({
-        stripeTransferId: null,
-        needsReviewReason: "no_payment_intent",
-      })
+      transferState(
+        {
+          ...unsent,
+          needsReviewReason: "no_payment_intent",
+          createdAt: hoursAgo(1),
+        },
+        now
+      )
     ).toBe("needs_review");
   });
 
-  it("is retrying when it is unsent and nobody has to look at it", () => {
-    expect(
-      transferState({ stripeTransferId: null, needsReviewReason: null })
-    ).toBe("retrying");
+  it("is retrying while Stripe still delivers the webhook again", () => {
+    expect(transferState({ ...unsent, createdAt: hoursAgo(71) }, now)).toBe(
+      "retrying"
+    );
   });
 
-  it("is sent even if a review reason is left over", () => {
-    expect(
-      transferState({
-        stripeTransferId: "tr_1",
-        needsReviewReason: "unknown_outcome_after_key_expiry",
-      })
-    ).toBe("sent");
+  it("needs review once Stripe stopped delivering the webhook again", () => {
+    expect(transferState({ ...unsent, createdAt: hoursAgo(72) }, now)).toBe(
+      "needs_review"
+    );
   });
 });
 

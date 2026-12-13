@@ -6,4 +6,4 @@ import { listUnsentTransfers } from "@/server/transfers";
 
 export const getUnsentTransfers = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
-  .handler(async () => await listUnsentTransfers(createDatabase()));
+  .handler(async () => await listUnsentTransfers(createDatabase(), new Date()));

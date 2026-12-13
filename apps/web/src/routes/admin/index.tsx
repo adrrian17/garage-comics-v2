@@ -85,7 +85,7 @@ const AdminHome = () => {
           value={pendingProposals}
         />
         <StatCard
-          label="Envíos de fondos sin enviar"
+          label="Envíos de fondos pendientes"
           icon={Send}
           value={unsentTransfers}
           to="/admin/envios"

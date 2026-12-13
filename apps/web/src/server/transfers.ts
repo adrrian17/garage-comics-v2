@@ -117,10 +117,12 @@ const createTransfer = async (
   }
 
   // Saved before the call: if Stripe's answer is lost, a later delivery must know when the idempotency key was first used.
+  // Sending resumed (for example, the Author opened their Stripe account), so an earlier review flag no longer holds.
   await db
     .update(transfer)
     .set({
       firstAttemptAt: sql`coalesce(${transfer.firstAttemptAt}, ${now.getTime()})`,
+      needsReviewReason: null,
     })
     .where(eq(transfer.orderItemId, row.orderItemId));
 
@@ -254,7 +256,7 @@ export const sendTransfers = async (
 };
 
 /** Every Transfer of a paid Order that Stripe does not have yet, oldest first, for the Admin to follow up. */
-export const listUnsentTransfers = async (db: Database) => {
+export const listUnsentTransfers = async (db: Database, now: Date) => {
   const rows = await db
     .select({
       orderItemId: transfer.orderItemId,
@@ -285,7 +287,7 @@ export const listUnsentTransfers = async (db: Database) => {
         priceCentavos,
         commissionCentavos,
       }),
-      state: transferState(row),
+      state: transferState(row, now),
     })
   );
 };

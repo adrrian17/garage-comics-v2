@@ -39,15 +39,27 @@ const reasonDetails = {
   no_payment_intent:
     "El pago llegó sin intención de pago de Stripe, así que no sabemos de qué cargo salen los fondos. Revisa la Compra en el Dashboard de Stripe.",
   author_without_stripe_account:
-    "El Autor no tiene una cuenta de Stripe. Pídele que abra su cuenta en Mis pagos; el envío no se reintenta solo.",
+    "El Autor no tenía cuenta de Stripe cuando se pagó la Compra. Cuando la tenga, revisa en el Dashboard de Stripe que el envío no haya salido y envíalo a mano.",
   unknown_outcome_after_key_expiry:
     "No sabemos si el envío ya salió. Antes de enviar algo a mano, revisa los Envíos de fondos de la Compra en el Dashboard de Stripe.",
 } as const satisfies Record<TransferReviewReason, string>;
 
-const detail = (transfer: UnsentTransfer) =>
-  transfer.needsReviewReason === null
-    ? (transfer.lastError ?? "Aún no se ha intentado.")
-    : reasonDetails[transfer.needsReviewReason];
+const retriesOverDetail =
+  "Stripe dejó de reintentar este envío. Revisa los Envíos de fondos de la Compra en el Dashboard de Stripe y, si no está, envíalo a mano.";
+
+const detail = (transfer: UnsentTransfer) => {
+  if (transfer.needsReviewReason !== null) {
+    return reasonDetails[transfer.needsReviewReason];
+  }
+
+  if (transfer.state === "needs_review") {
+    return transfer.lastError === null
+      ? retriesOverDetail
+      : `${retriesOverDetail} Último error: ${transfer.lastError}`;
+  }
+
+  return transfer.lastError ?? "Aún no se ha intentado.";
+};
 
 const UnsentTransfersPage = () => {
   const transfers = Route.useLoaderData();
