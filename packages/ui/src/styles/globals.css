@@ -176,16 +176,6 @@
   & [data-slot="input-group-control"] {
     font-size: 1rem;
   }
-
-  /* A required date field reads as a placeholder until it has a full value, like the text fields beside it. */
-  & input[type="datetime-local"]:invalid::-webkit-datetime-edit {
-    color: var(--muted-foreground);
-  }
-
-  & input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-    opacity: 0.55;
-    cursor: pointer;
-  }
 }
 
 @utility font-display {

@@ -45,6 +45,7 @@ import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { toast } from "sonner";
 
+import { DateTimePicker } from "@/components/date-time-picker";
 import {
   activateEdition,
   createEdition,
@@ -55,11 +56,12 @@ import { formatMxn, formatShortDateTime } from "@/lib/format";
 
 type Edition = Awaited<ReturnType<typeof listEditions>>[number];
 
+// The default times match how Editions are usually scheduled: a phase closes at the end of its last day.
 const dateFields = [
-  ["proposalsOpenAt", "Abren propuestas"],
-  ["proposalsCloseAt", "Cierran propuestas"],
-  ["salesOpenAt", "Abre la venta"],
-  ["salesCloseAt", "Cierra la venta"],
+  ["proposalsOpenAt", "Abren propuestas", "00:00"],
+  ["proposalsCloseAt", "Cierran propuestas", "23:59"],
+  ["salesOpenAt", "Abre la venta", "10:00"],
+  ["salesCloseAt", "Cierra la venta", "23:59"],
 ] as const;
 
 const CreateEditionForm = () => {
@@ -124,10 +126,14 @@ const CreateEditionForm = () => {
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              {dateFields.map(([name, label]) => (
+              {dateFields.map(([name, label, defaultTime]) => (
                 <Field key={name}>
                   <FieldLabel htmlFor={name}>{label}</FieldLabel>
-                  <Input id={name} name={name} type="datetime-local" required />
+                  <DateTimePicker
+                    id={name}
+                    name={name}
+                    defaultTime={defaultTime}
+                  />
                 </Field>
               ))}
             </div>
