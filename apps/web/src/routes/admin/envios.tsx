@@ -17,8 +17,7 @@ import {
 import { createFileRoute } from "@tanstack/react-router";
 
 import { getUnsentTransfers } from "@/functions/transfers";
-import { formatMxn, formatShortDateTime } from "@/lib/format";
-import { centavosToPesos } from "@/lib/money";
+import { formatCentavos, formatShortDateTime } from "@/lib/format";
 import type { TransferState } from "@/lib/transfers";
 
 type UnsentTransfer = Awaited<ReturnType<typeof getUnsentTransfers>>[number];
@@ -97,7 +96,7 @@ const UnsentTransfersPage = () => {
             <TableCell>{transfer.comicTitle}</TableCell>
             <TableCell>{transfer.authorName}</TableCell>
             <TableCell>
-              {formatMxn(centavosToPesos(transfer.authorShareCentavos))}
+              {formatCentavos(transfer.authorShareCentavos)}
             </TableCell>
             <TableCell>
               <Badge variant={stateBadges[transfer.state]}>
