@@ -126,13 +126,28 @@ const DashboardFooter = () => {
   );
 };
 
-const DashboardTitle = ({ groups }: DashboardProps) => {
+/** The group and section of the current page, or undefined on a page outside the navigation. */
+const useCurrentPlace = (groups: DashboardProps["groups"]) => {
   const pathname = useLocation({ select: (location) => location.pathname });
   const home = homeOf(groups);
 
-  const current = groups
-    .flatMap((group) => group.sections)
-    .find((section) => isCurrent(pathname, section, home));
+  return groups
+    .flatMap((group) => group.sections.map((section) => ({ group, section })))
+    .find(({ section }) => isCurrent(pathname, section, home));
+};
+
+const DashboardBreadcrumb = ({ groups }: DashboardProps) => {
+  const place = useCurrentPlace(groups);
+
+  return (
+    <p className="text-muted-foreground text-sm">
+      {(place?.group ?? groups[0]).label}
+    </p>
+  );
+};
+
+const DashboardTitle = ({ groups }: DashboardProps) => {
+  const current = useCurrentPlace(groups)?.section;
 
   // A not-found or error page inside a dashboard brings its own h1.
   if (current === undefined) {
@@ -175,7 +190,7 @@ export const DashboardLayout = ({ groups }: DashboardProps) => (
     <SidebarInset className="min-w-0">
       <header className="bg-background/85 supports-backdrop-filter:bg-background/70 sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b px-4 backdrop-blur-md sm:px-6">
         <SidebarTrigger />
-        <p className="text-muted-foreground text-sm">{groups[0].label}</p>
+        <DashboardBreadcrumb groups={groups} />
       </header>
       <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pt-10 pb-20 sm:px-6 sm:pt-12">
         <DashboardTitle groups={groups} />
