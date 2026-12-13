@@ -1,0 +1,1 @@
+ALTER TABLE `transfer` ADD `needs_review_reason` text;

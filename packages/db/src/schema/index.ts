@@ -13,6 +13,12 @@ export { edition, proposal, proposalStatuses, registration } from "./editions";
 
 export type { ProposalStatus } from "./editions";
 
-export { order, orderItem, orderStatuses, transfer } from "./orders";
+export {
+  order,
+  orderItem,
+  orderStatuses,
+  transfer,
+  transferReviewReasons,
+} from "./orders";
 
-export type { OrderStatus } from "./orders";
+export type { OrderStatus, TransferReviewReason } from "./orders";
