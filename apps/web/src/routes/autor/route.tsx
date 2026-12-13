@@ -8,19 +8,22 @@ import {
 } from "lucide-react";
 
 import { DashboardLayout } from "@/components/dashboard-layout";
-import type { DashboardSection } from "@/components/dashboard-layout";
+import type { DashboardGroup } from "@/components/dashboard-layout";
 
-const sections = [
-  { to: "/autor", label: "Inicio", icon: LayoutDashboard },
-  { to: "/autor/comics", label: "Mis cómics", icon: BookOpen },
-  { to: "/autor/perfil", label: "Perfil", icon: UserRound },
-  { to: "/autor/ventas", label: "Ventas", icon: TrendingUp },
-  { to: "/autor/pagos", label: "Pagos", icon: Landmark },
-] as const satisfies readonly [DashboardSection, ...DashboardSection[]];
+const groups = [
+  {
+    label: "Mi cuenta",
+    sections: [
+      { to: "/autor", label: "Inicio", icon: LayoutDashboard },
+      { to: "/autor/comics", label: "Mis cómics", icon: BookOpen },
+      { to: "/autor/perfil", label: "Perfil", icon: UserRound },
+      { to: "/autor/ventas", label: "Ventas", icon: TrendingUp },
+      { to: "/autor/pagos", label: "Pagos", icon: Landmark },
+    ],
+  },
+] as const satisfies readonly [DashboardGroup, ...DashboardGroup[]];
 
-const AuthorLayout = () => (
-  <DashboardLayout groupLabel="Mi cuenta" sections={sections} />
-);
+const AuthorLayout = () => <DashboardLayout groups={groups} />;
 
 export const Route = createFileRoute("/autor")({
   beforeLoad: ({ context }) => {

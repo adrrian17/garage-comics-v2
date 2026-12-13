@@ -28,18 +28,23 @@ import type { LucideIcon } from "lucide-react";
 import { SectionRule } from "@/components/page-intro";
 import { useSignOut } from "@/lib/use-sign-out";
 
-export interface DashboardSection {
+interface DashboardSection {
   to: Extract<LinkProps["to"], string>;
   label: string;
   icon: LucideIcon;
 }
 
-interface DashboardProps {
-  /** Heading of the navigation group. */
-  groupLabel: string;
-  /** The first section is the dashboard's home and is current only on its exact path. */
+export interface DashboardGroup {
+  label: string;
   sections: readonly [DashboardSection, ...DashboardSection[]];
 }
+
+interface DashboardProps {
+  /** The first section of the first group is the dashboard's home and is current only on its exact path. */
+  groups: readonly [DashboardGroup, ...DashboardGroup[]];
+}
+
+const homeOf = (groups: DashboardProps["groups"]) => groups[0].sections[0];
 
 const isCurrent = (
   pathname: string,
@@ -48,39 +53,43 @@ const isCurrent = (
 ) =>
   section === home ? pathname === section.to : pathname.startsWith(section.to);
 
-const DashboardNav = ({ groupLabel, sections }: DashboardProps) => {
+const DashboardNav = ({ groups }: DashboardProps) => {
   const pathname = useLocation({ select: (location) => location.pathname });
   const { setOpenMobile } = useSidebar();
-  const [home] = sections;
+  const home = homeOf(groups);
 
   return (
-    <SidebarGroup>
-      <SidebarGroupLabel>{groupLabel}</SidebarGroupLabel>
-      <SidebarGroupContent>
-        <SidebarMenu>
-          {sections.map((section) => (
-            <SidebarMenuItem key={section.to}>
-              <SidebarMenuButton
-                isActive={isCurrent(pathname, section, home)}
-                render={
-                  <Link
-                    to={section.to}
-                    // Link sets aria-current itself; the home matches only its own path, not every page below it.
-                    activeOptions={{ exact: section === home }}
-                    onClick={() => {
-                      setOpenMobile(false);
-                    }}
-                  />
-                }
-              >
-                <section.icon />
-                <span>{section.label}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
+    <>
+      {groups.map((group) => (
+        <SidebarGroup key={group.label}>
+          <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {group.sections.map((section) => (
+                <SidebarMenuItem key={section.to}>
+                  <SidebarMenuButton
+                    isActive={isCurrent(pathname, section, home)}
+                    render={
+                      <Link
+                        to={section.to}
+                        // Link sets aria-current itself; the home matches only its own path, not every page below it.
+                        activeOptions={{ exact: section === home }}
+                        onClick={() => {
+                          setOpenMobile(false);
+                        }}
+                      />
+                    }
+                  >
+                    <section.icon />
+                    <span>{section.label}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      ))}
+    </>
   );
 };
 
@@ -117,13 +126,13 @@ const DashboardFooter = () => {
   );
 };
 
-const DashboardTitle = ({ sections }: Pick<DashboardProps, "sections">) => {
+const DashboardTitle = ({ groups }: DashboardProps) => {
   const pathname = useLocation({ select: (location) => location.pathname });
-  const [home] = sections;
+  const home = homeOf(groups);
 
-  const current = sections.find((section) =>
-    isCurrent(pathname, section, home)
-  );
+  const current = groups
+    .flatMap((group) => group.sections)
+    .find((section) => isCurrent(pathname, section, home));
 
   // A not-found or error page inside a dashboard brings its own h1.
   if (current === undefined) {
@@ -141,7 +150,7 @@ const DashboardTitle = ({ sections }: Pick<DashboardProps, "sections">) => {
 };
 
 /** The sidebar shell shared by the Admin and Author areas. */
-export const DashboardLayout = ({ groupLabel, sections }: DashboardProps) => (
+export const DashboardLayout = ({ groups }: DashboardProps) => (
   <SidebarProvider>
     <Sidebar>
       <SidebarHeader>
@@ -159,17 +168,17 @@ export const DashboardLayout = ({ groupLabel, sections }: DashboardProps) => (
         </Link>
       </SidebarHeader>
       <SidebarContent>
-        <DashboardNav groupLabel={groupLabel} sections={sections} />
+        <DashboardNav groups={groups} />
       </SidebarContent>
       <DashboardFooter />
     </Sidebar>
     <SidebarInset className="min-w-0">
       <header className="bg-background/85 supports-backdrop-filter:bg-background/70 sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b px-4 backdrop-blur-md sm:px-6">
         <SidebarTrigger />
-        <p className="text-muted-foreground text-sm">{groupLabel}</p>
+        <p className="text-muted-foreground text-sm">{groups[0].label}</p>
       </header>
       <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pt-10 pb-20 sm:px-6 sm:pt-12">
-        <DashboardTitle sections={sections} />
+        <DashboardTitle groups={groups} />
         <div className="flex flex-col gap-8">
           <Outlet />
         </div>

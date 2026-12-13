@@ -119,7 +119,6 @@ const SlotCard = ({
             <ComicForm slot={slot} comic={undefined} disabled={!canEdit} />
           ) : (
             <Button
-              variant="outline"
               disabled={!canEdit}
               onClick={() => {
                 setIsCreating(true);
