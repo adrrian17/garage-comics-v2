@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { inlineLinkClass } from "@/components/help-page";
+import { pageLeadClass } from "@/components/page-intro";
 import { listAdmins } from "@/functions/admins";
 import { getComicsInReviewCount } from "@/functions/comics-review";
 import { getActiveEdition } from "@/functions/editions";
@@ -42,17 +44,24 @@ const StatCard = ({
             {to === undefined ? (
               label
             ) : (
-              <Link to={to} className="underline">
+              <Link to={to} className={inlineLinkClass}>
                 {label}
               </Link>
             )}
           </span>
         </CardTitle>
-        <Icon aria-hidden className="size-4 shrink-0" />
+        <div
+          aria-hidden
+          className="bg-paper-deep text-print grid size-8 shrink-0 place-items-center rounded-lg [&_svg]:size-4"
+        >
+          <Icon />
+        </div>
       </div>
     </CardHeader>
     <CardContent>
-      <p className="text-2xl font-medium break-words">{value}</p>
+      <p className="font-display text-3xl leading-tight font-semibold tracking-tight break-words">
+        {value}
+      </p>
     </CardContent>
   </Card>
 );
@@ -65,7 +74,7 @@ const AdminHome = () => {
 
   return (
     <>
-      <p className="text-muted-foreground text-sm">Hola {session?.user.name}</p>
+      <p className={pageLeadClass}>Hola {session?.user.name}</p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Edición activa"
@@ -100,14 +109,14 @@ const AdminHome = () => {
       <Card>
         <CardHeader>
           <CardTitle>
-            <h2 className="text-base font-semibold">Fechas de la Edición</h2>
+            <h2>Fechas de la Edición</h2>
           </CardTitle>
         </CardHeader>
         <CardContent>
           {edition === null ? (
             <p className="text-muted-foreground">
               Aún no hay una Edición activa.{" "}
-              <Link to="/admin/ediciones" className="text-foreground underline">
+              <Link to="/admin/ediciones" className={inlineLinkClass}>
                 Ir a Ediciones
               </Link>
             </p>

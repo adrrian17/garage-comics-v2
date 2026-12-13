@@ -1,5 +1,4 @@
 import { Button } from "@garage-comics/ui/components/button";
-import { Separator } from "@garage-comics/ui/components/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -26,6 +25,7 @@ import type { LinkProps } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { SectionRule } from "@/components/page-intro";
 import { useSignOut } from "@/lib/use-sign-out";
 
 export interface DashboardSection {
@@ -94,17 +94,17 @@ const DashboardFooter = () => {
 
   return (
     <SidebarFooter>
-      <div className="flex flex-col gap-1 p-2">
+      <div className="panel flex flex-col gap-3 p-4">
         <div className="flex min-w-0 flex-col">
-          <p className="truncate text-sm font-medium">{user?.name}</p>
+          <p className="truncate text-sm font-semibold">{user?.name}</p>
           <p className="text-muted-foreground truncate text-xs">
             {user?.email}
           </p>
         </div>
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
-          className="-ml-2 w-fit"
+          className="w-fit"
           onClick={() => {
             void signOut();
           }}
@@ -126,19 +126,17 @@ const DashboardTitle = ({ sections }: Pick<DashboardProps, "sections">) => {
   );
 
   // A not-found or error page inside a dashboard brings its own h1.
-  const hidden = current === undefined;
+  if (current === undefined) {
+    return null;
+  }
 
   return (
-    <>
-      <Separator
-        hidden={hidden}
-        orientation="vertical"
-        className="data-vertical:h-4 data-vertical:self-center"
-      />
-      <h1 hidden={hidden} className="text-base font-semibold">
-        {current?.label}
+    <header className="mb-10">
+      <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
+        {current.label}
       </h1>
-    </>
+      <SectionRule />
+    </header>
   );
 };
 
@@ -149,9 +147,15 @@ export const DashboardLayout = ({ groupLabel, sections }: DashboardProps) => (
       <SidebarHeader>
         <Link
           to="/"
-          className="focus-visible:ring-ring/50 m-2 w-fit rounded-md text-lg font-bold tracking-tight outline-none focus-visible:ring-3"
+          className="focus-visible:ring-ring/50 m-2 w-fit shrink-0 rounded-sm outline-none focus-visible:ring-3"
         >
-          Garage Cómics
+          <img
+            src="/logo.webp"
+            alt="Garage Cómics"
+            width={130}
+            height={56}
+            className="h-10 w-auto"
+          />
         </Link>
       </SidebarHeader>
       <SidebarContent>
@@ -160,12 +164,15 @@ export const DashboardLayout = ({ groupLabel, sections }: DashboardProps) => (
       <DashboardFooter />
     </Sidebar>
     <SidebarInset className="min-w-0">
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
+      <header className="bg-background/85 supports-backdrop-filter:bg-background/70 sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b px-4 backdrop-blur-md sm:px-6">
         <SidebarTrigger />
-        <DashboardTitle sections={sections} />
+        <p className="text-muted-foreground text-sm">{groupLabel}</p>
       </header>
-      <div className="flex flex-col gap-6 p-4">
-        <Outlet />
+      <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pt-10 pb-20 sm:px-6 sm:pt-12">
+        <DashboardTitle sections={sections} />
+        <div className="flex flex-col gap-8">
+          <Outlet />
+        </div>
       </div>
     </SidebarInset>
   </SidebarProvider>

@@ -25,7 +25,7 @@ const RootDocument = ({ children }: { children: ReactNode }) => (
     <head>
       <HeadContent />
     </head>
-    <body>
+    <body className="storefront">
       {children}
       <Scripts />
     </body>
@@ -48,7 +48,7 @@ const RootComponent = () => {
         {isDashboard ? (
           <Outlet />
         ) : (
-          <div className="storefront grid min-h-svh grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_1fr_auto]">
+          <div className="grid min-h-svh grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_1fr_auto]">
             <SiteHeader />
             <div>
               <CountdownBar edition={edition} />

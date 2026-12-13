@@ -5,7 +5,7 @@ import { getMyComics } from "@/functions/comics";
 
 const AdminComicsPage = () => (
   <>
-    <p className="text-muted-foreground text-sm">
+    <p className="text-muted-foreground text-lg">
       Como Administrador también eres Autor: no necesitas Inscripción para
       preparar tus cómics.
     </p>

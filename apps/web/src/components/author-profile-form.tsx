@@ -74,7 +74,7 @@ export const AuthorProfileForm = ({ profile }: { profile: Profile }) => {
 
   return (
     <form
-      className="max-w-2xl"
+      className="panel max-w-2xl p-6 sm:p-8"
       onSubmit={(event) => {
         void handleSubmit(event);
       }}
