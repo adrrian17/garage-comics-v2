@@ -6,6 +6,7 @@ import {
 } from "@garage-comics/ui/components/card";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
+  ArrowRight,
   BookOpen,
   CalendarClock,
   CalendarDays,
@@ -36,20 +37,26 @@ const StatCard = ({
   value: string | number;
   to?: "/admin/envios";
 }) => (
-  <Card className="[--card-spacing:--spacing(4)]">
+  <Card className="relative [--card-spacing:--spacing(5)]">
     <CardHeader>
-      <div className="text-muted-foreground flex items-center justify-between gap-2 text-sm">
-        <CardTitle>
-          <span className="font-normal">
-            {to === undefined ? (
-              label
-            ) : (
-              <Link to={to} className={inlineLinkClass}>
-                {label}
-              </Link>
-            )}
-          </span>
-        </CardTitle>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-muted-foreground text-sm">
+          {to === undefined ? (
+            label
+          ) : (
+            // The link covers the whole card, as the public sibling-page cards do.
+            <Link
+              to={to}
+              className="group/stat hover:text-foreground focus-visible:after:ring-ring/50 inline-flex items-center gap-1.5 outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3"
+            >
+              {label}
+              <ArrowRight
+                aria-hidden
+                className="text-print size-4 shrink-0 transition-transform group-hover/stat:translate-x-0.5 motion-reduce:transition-none"
+              />
+            </Link>
+          )}
+        </p>
         <div
           aria-hidden
           className="bg-paper-deep text-print grid size-8 shrink-0 place-items-center rounded-lg [&_svg]:size-4"
@@ -75,7 +82,7 @@ const AdminHome = () => {
   return (
     <>
       <p className={pageLeadClass}>Hola {session?.user.name}</p>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
           label="Edición activa"
           icon={CalendarDays}
