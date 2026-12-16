@@ -59,7 +59,8 @@ const RootComponent = () => {
         )}
         <Toaster richColors />
       </ThemeProvider>
-      <TanStackRouterDevtools position="bottom-left" />
+      {/* Bottom right, so it does not cover the account menu at the foot of the dashboard sidebar. */}
+      <TanStackRouterDevtools position="bottom-right" />
     </>
   );
 };

@@ -1,18 +1,28 @@
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
 import { logoutConnect } from "@/lib/stripe-connect";
 
-export const useSignOut = () => async () => {
-  const { error } = await authClient.signOut();
+export const useSignOut = () => {
+  const [isPending, setIsPending] = useState(false);
 
-  if (error) {
-    toast.error("No pudimos cerrar tu sesión. Intenta de nuevo.");
+  const signOut = async () => {
+    setIsPending(true);
+    const { error } = await authClient.signOut();
 
-    return;
-  }
+    if (error) {
+      setIsPending(false);
+      toast.error("No pudimos cerrar tu sesión. Intenta de nuevo.");
 
-  await logoutConnect();
-  // A full page load drops what this tab still holds for the signed-out user: loader data and the Connect.js session, which cannot restart in the same page.
-  window.location.assign("/");
+      return;
+    }
+
+    await logoutConnect();
+    // A full page load drops what this tab still holds for the signed-out user: loader data and the Connect.js session, which cannot restart in the same page.
+    // isPending stays true until that load replaces the page.
+    window.location.assign("/");
+  };
+
+  return { signOut, isPending };
 };

@@ -1,4 +1,10 @@
-import { Button } from "@garage-comics/ui/components/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@garage-comics/ui/components/dropdown-menu";
 import {
   Sidebar,
   SidebarContent,
@@ -22,7 +28,7 @@ import {
   useRouteContext,
 } from "@tanstack/react-router";
 import type { LinkProps } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import { ChevronsUpDown, LogOut, Store } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { SectionRule } from "@/components/page-intro";
@@ -93,35 +99,59 @@ const DashboardNav = ({ groups }: DashboardProps) => {
   );
 };
 
+/** The signed-in account, with a menu to leave for the store or sign out. */
 const DashboardFooter = () => {
   const user = useRouteContext({
     from: "__root__",
     select: (context) => context.session?.user,
   });
 
-  const signOut = useSignOut();
+  const { signOut, isPending } = useSignOut();
+  const initial = (user?.name.trim().at(0) ?? "").toUpperCase();
 
   return (
     <SidebarFooter>
-      <div className="panel flex flex-col gap-3 p-4">
-        <div className="flex min-w-0 flex-col">
-          <p className="truncate text-sm font-semibold">{user?.name}</p>
-          <p className="text-muted-foreground truncate text-xs">
-            {user?.email}
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-fit"
-          onClick={() => {
-            void signOut();
-          }}
-        >
-          <LogOut data-icon="inline-start" />
-          Cerrar sesión
-        </Button>
-      </div>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
+              <span
+                aria-hidden
+                className="bg-paper-deep text-print font-display grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold"
+              >
+                {initial}
+              </span>
+              <span className="grid min-w-0 flex-1 text-left leading-tight">
+                <span className="text-foreground truncate font-semibold">
+                  {user?.name}
+                </span>
+                <span className="text-muted-foreground truncate text-xs">
+                  {user?.email}
+                </span>
+              </span>
+              <ChevronsUpDown aria-hidden className="ml-auto" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top">
+              <DropdownMenuItem render={<Link to="/" />}>
+                <Store />
+                Ver la tienda
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                // Stays open so the pending label shows until the page reloads.
+                closeOnClick={false}
+                disabled={isPending}
+                onClick={() => {
+                  void signOut();
+                }}
+              >
+                <LogOut />
+                {isPending ? "Cerrando sesión…" : "Cerrar sesión"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </SidebarMenuItem>
+      </SidebarMenu>
     </SidebarFooter>
   );
 };
