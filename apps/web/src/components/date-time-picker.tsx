@@ -103,22 +103,25 @@ export const DateTimePicker = ({
             defaultMonth={day}
             onSelect={setDay}
           />
-          <Field className="mx-2 mb-2">
-            <FieldLabel htmlFor={`${id}-time`}>Hora</FieldLabel>
-            <Input
-              id={`${id}-time`}
-              inputMode="numeric"
-              placeholder="HH:mm"
-              pattern={TIME_PATTERN}
-              maxLength={5}
-              value={time}
-              aria-invalid={!isTime(time)}
-              onChange={(event) => {
-                setTime(event.target.value);
-              }}
-            />
-            <FieldDescription>En formato de 24 horas.</FieldDescription>
-          </Field>
+          {/* The padding lives on a wrapper: a margin on the full-width Field pushed it past the popover's edge. */}
+          <div className="border-t px-2 pt-3 pb-2">
+            <Field>
+              <FieldLabel htmlFor={`${id}-time`}>Hora</FieldLabel>
+              <Input
+                id={`${id}-time`}
+                inputMode="numeric"
+                placeholder="HH:mm"
+                pattern={TIME_PATTERN}
+                maxLength={5}
+                value={time}
+                aria-invalid={!isTime(time)}
+                onChange={(event) => {
+                  setTime(event.target.value);
+                }}
+              />
+              <FieldDescription>En formato de 24 horas.</FieldDescription>
+            </Field>
+          </div>
         </PopoverContent>
       </Popover>
       {/* Carries the value into FormData and the browser's required check; remounted per value since it is not editable. */}
