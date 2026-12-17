@@ -36,8 +36,10 @@ export const PageMessage = ({
   if (dashboardHome !== undefined) {
     return (
       <div className="max-w-2xl">
-        <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-        <p className="text-muted-foreground mt-2">{description}</p>
+        <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
+          {title}
+        </h1>
+        <p className={pageLeadClass}>{description}</p>
         {actions}
       </div>
     );

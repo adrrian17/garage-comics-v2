@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { AuthorProfileForm } from "@/components/author-profile-form";
+import { inlineLinkClass } from "@/components/help-page";
 import { getAuthorProfile } from "@/functions/authors";
 
 const AdminProfilePage = () => {
@@ -17,12 +18,12 @@ const AdminProfilePage = () => {
 
   return (
     <>
-      <p className="text-muted-foreground text-sm">
+      <p className="text-muted-foreground text-lg">
         Como Administrador también eres Autor.{" "}
         <Link
           to="/autores/$slug"
           params={{ slug: profile.slug }}
-          className="underline"
+          className={inlineLinkClass}
         >
           Ver mi página pública
         </Link>

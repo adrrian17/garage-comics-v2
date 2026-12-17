@@ -6,6 +6,7 @@ import {
 } from "@garage-comics/ui/components/card";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
+  ArrowRight,
   BookOpen,
   CalendarClock,
   CalendarDays,
@@ -15,6 +16,8 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { inlineLinkClass } from "@/components/help-page";
+import { pageLeadClass } from "@/components/page-intro";
 import { listAdmins } from "@/functions/admins";
 import { getComicsInReviewCount } from "@/functions/comics-review";
 import { getActiveEdition } from "@/functions/editions";
@@ -34,25 +37,38 @@ const StatCard = ({
   value: string | number;
   to?: "/admin/envios";
 }) => (
-  <Card className="[--card-spacing:--spacing(4)]">
+  <Card className="relative [--card-spacing:--spacing(5)]">
     <CardHeader>
-      <div className="text-muted-foreground flex items-center justify-between gap-2 text-sm">
-        <CardTitle>
-          <span className="font-normal">
-            {to === undefined ? (
-              label
-            ) : (
-              <Link to={to} className="underline">
-                {label}
-              </Link>
-            )}
-          </span>
-        </CardTitle>
-        <Icon aria-hidden className="size-4 shrink-0" />
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-muted-foreground text-sm">
+          {to === undefined ? (
+            label
+          ) : (
+            // The link covers the whole card, as the public sibling-page cards do.
+            <Link
+              to={to}
+              className="group/stat hover:text-foreground focus-visible:after:inset-ring-foreground inline-flex items-center gap-1.5 outline-hidden after:absolute after:inset-0 after:rounded-2xl focus-visible:after:inset-ring-3"
+            >
+              {label}
+              <ArrowRight
+                aria-hidden
+                className="text-print size-4 shrink-0 transition-transform group-hover/stat:translate-x-0.5 motion-reduce:transition-none"
+              />
+            </Link>
+          )}
+        </p>
+        <div
+          aria-hidden
+          className="bg-paper-deep text-print grid size-8 shrink-0 place-items-center rounded-lg [&_svg]:size-4"
+        >
+          <Icon />
+        </div>
       </div>
     </CardHeader>
     <CardContent>
-      <p className="text-2xl font-medium break-words">{value}</p>
+      <p className="font-display text-3xl leading-tight font-semibold tracking-tight break-words">
+        {value}
+      </p>
     </CardContent>
   </Card>
 );
@@ -65,8 +81,8 @@ const AdminHome = () => {
 
   return (
     <>
-      <p className="text-muted-foreground text-sm">Hola {session?.user.name}</p>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <p className={pageLeadClass}>Hola {session?.user.name}</p>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
           label="Edición activa"
           icon={CalendarDays}
@@ -100,14 +116,14 @@ const AdminHome = () => {
       <Card>
         <CardHeader>
           <CardTitle>
-            <h2 className="text-base font-semibold">Fechas de la Edición</h2>
+            <h2>Fechas de la Edición</h2>
           </CardTitle>
         </CardHeader>
         <CardContent>
           {edition === null ? (
             <p className="text-muted-foreground">
               Aún no hay una Edición activa.{" "}
-              <Link to="/admin/ediciones" className="text-foreground underline">
+              <Link to="/admin/ediciones" className={inlineLinkClass}>
                 Ir a Ediciones
               </Link>
             </p>

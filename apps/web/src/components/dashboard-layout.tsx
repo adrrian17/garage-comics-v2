@@ -1,5 +1,10 @@
-import { Button } from "@garage-comics/ui/components/button";
-import { Separator } from "@garage-comics/ui/components/separator";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@garage-comics/ui/components/dropdown-menu";
 import {
   Sidebar,
   SidebarContent,
@@ -23,23 +28,29 @@ import {
   useRouteContext,
 } from "@tanstack/react-router";
 import type { LinkProps } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import { ChevronsUpDown, LogOut, Store } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { SectionRule } from "@/components/page-intro";
 import { useSignOut } from "@/lib/use-sign-out";
 
-export interface DashboardSection {
+interface DashboardSection {
   to: Extract<LinkProps["to"], string>;
   label: string;
   icon: LucideIcon;
 }
 
-interface DashboardProps {
-  /** Heading of the navigation group. */
-  groupLabel: string;
-  /** The first section is the dashboard's home and is current only on its exact path. */
+export interface DashboardGroup {
+  label: string;
   sections: readonly [DashboardSection, ...DashboardSection[]];
 }
+
+interface DashboardProps {
+  /** The first section of the first group is the dashboard's home and is current only on its exact path. */
+  groups: readonly [DashboardGroup, ...DashboardGroup[]];
+}
+
+const homeOf = (groups: DashboardProps["groups"]) => groups[0].sections[0];
 
 const isCurrent = (
   pathname: string,
@@ -48,124 +59,174 @@ const isCurrent = (
 ) =>
   section === home ? pathname === section.to : pathname.startsWith(section.to);
 
-const DashboardNav = ({ groupLabel, sections }: DashboardProps) => {
+const DashboardNav = ({ groups }: DashboardProps) => {
   const pathname = useLocation({ select: (location) => location.pathname });
   const { setOpenMobile } = useSidebar();
-  const [home] = sections;
+  const home = homeOf(groups);
 
   return (
-    <SidebarGroup>
-      <SidebarGroupLabel>{groupLabel}</SidebarGroupLabel>
-      <SidebarGroupContent>
-        <SidebarMenu>
-          {sections.map((section) => (
-            <SidebarMenuItem key={section.to}>
-              <SidebarMenuButton
-                isActive={isCurrent(pathname, section, home)}
-                render={
-                  <Link
-                    to={section.to}
-                    // Link sets aria-current itself; the home matches only its own path, not every page below it.
-                    activeOptions={{ exact: section === home }}
-                    onClick={() => {
-                      setOpenMobile(false);
-                    }}
-                  />
-                }
-              >
-                <section.icon />
-                <span>{section.label}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
+    <>
+      {groups.map((group) => (
+        <SidebarGroup key={group.label}>
+          <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {group.sections.map((section) => (
+                <SidebarMenuItem key={section.to}>
+                  <SidebarMenuButton
+                    isActive={isCurrent(pathname, section, home)}
+                    render={
+                      <Link
+                        to={section.to}
+                        // Link sets aria-current itself; the home matches only its own path, not every page below it.
+                        activeOptions={{ exact: section === home }}
+                        onClick={() => {
+                          setOpenMobile(false);
+                        }}
+                      />
+                    }
+                  >
+                    <section.icon />
+                    <span>{section.label}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      ))}
+    </>
   );
 };
 
+/** The signed-in account, with a menu to leave for the store or sign out. */
 const DashboardFooter = () => {
   const user = useRouteContext({
     from: "__root__",
     select: (context) => context.session?.user,
   });
 
-  const signOut = useSignOut();
+  const { signOut, isPending } = useSignOut();
+  const initial = (user?.name.trim().at(0) ?? "").toUpperCase();
 
   return (
     <SidebarFooter>
-      <div className="flex flex-col gap-1 p-2">
-        <div className="flex min-w-0 flex-col">
-          <p className="truncate text-sm font-medium">{user?.name}</p>
-          <p className="text-muted-foreground truncate text-xs">
-            {user?.email}
-          </p>
-        </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="-ml-2 w-fit"
-          onClick={() => {
-            void signOut();
-          }}
-        >
-          <LogOut data-icon="inline-start" />
-          Cerrar sesión
-        </Button>
-      </div>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
+              <span
+                aria-hidden
+                className="bg-paper-deep text-print font-display grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold"
+              >
+                {initial}
+              </span>
+              <span className="grid min-w-0 flex-1 text-left leading-tight">
+                <span className="text-foreground truncate font-semibold">
+                  {user?.name}
+                </span>
+                <span className="text-muted-foreground truncate text-xs">
+                  {user?.email}
+                </span>
+              </span>
+              <ChevronsUpDown aria-hidden className="ml-auto" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top">
+              <DropdownMenuItem render={<Link to="/" />}>
+                <Store />
+                Ver la tienda
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                // Stays open so the pending label shows until the page reloads.
+                closeOnClick={false}
+                disabled={isPending}
+                onClick={() => {
+                  void signOut();
+                }}
+              >
+                <LogOut />
+                {isPending ? "Cerrando sesión…" : "Cerrar sesión"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </SidebarMenuItem>
+      </SidebarMenu>
     </SidebarFooter>
   );
 };
 
-const DashboardTitle = ({ sections }: Pick<DashboardProps, "sections">) => {
+/** The group and section of the current page, or undefined on a page outside the navigation. */
+const useCurrentPlace = (groups: DashboardProps["groups"]) => {
   const pathname = useLocation({ select: (location) => location.pathname });
-  const [home] = sections;
+  const home = homeOf(groups);
 
-  const current = sections.find((section) =>
-    isCurrent(pathname, section, home)
-  );
+  return groups
+    .flatMap((group) => group.sections.map((section) => ({ group, section })))
+    .find(({ section }) => isCurrent(pathname, section, home));
+};
 
-  // A not-found or error page inside a dashboard brings its own h1.
-  const hidden = current === undefined;
+const DashboardBreadcrumb = ({ groups }: DashboardProps) => {
+  const place = useCurrentPlace(groups);
 
   return (
-    <>
-      <Separator
-        hidden={hidden}
-        orientation="vertical"
-        className="data-vertical:h-4 data-vertical:self-center"
-      />
-      <h1 hidden={hidden} className="text-base font-semibold">
-        {current?.label}
+    <p className="text-muted-foreground text-sm">
+      {(place?.group ?? groups[0]).label}
+    </p>
+  );
+};
+
+const DashboardTitle = ({ groups }: DashboardProps) => {
+  const current = useCurrentPlace(groups)?.section;
+
+  // A not-found or error page inside a dashboard brings its own h1.
+  if (current === undefined) {
+    return null;
+  }
+
+  return (
+    <header className="mb-10">
+      <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
+        {current.label}
       </h1>
-    </>
+      <SectionRule />
+    </header>
   );
 };
 
 /** The sidebar shell shared by the Admin and Author areas. */
-export const DashboardLayout = ({ groupLabel, sections }: DashboardProps) => (
+export const DashboardLayout = ({ groups }: DashboardProps) => (
   <SidebarProvider>
     <Sidebar>
       <SidebarHeader>
         <Link
           to="/"
-          className="focus-visible:ring-ring/50 m-2 w-fit rounded-md text-lg font-bold tracking-tight outline-none focus-visible:ring-3"
+          className="focus-visible:ring-ring/50 m-2 w-fit shrink-0 rounded-sm outline-none focus-visible:ring-3"
         >
-          Garage Cómics
+          <img
+            src="/logo.webp"
+            alt="Garage Cómics"
+            width={130}
+            height={56}
+            className="h-10 w-auto"
+          />
         </Link>
       </SidebarHeader>
       <SidebarContent>
-        <DashboardNav groupLabel={groupLabel} sections={sections} />
+        <DashboardNav groups={groups} />
       </SidebarContent>
       <DashboardFooter />
     </Sidebar>
     <SidebarInset className="min-w-0">
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
+      <header className="bg-background/85 supports-backdrop-filter:bg-background/70 sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b px-4 backdrop-blur-md sm:px-6">
         <SidebarTrigger />
-        <DashboardTitle sections={sections} />
+        <DashboardBreadcrumb groups={groups} />
       </header>
-      <div className="flex flex-col gap-6 p-4">
-        <Outlet />
+      <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pt-10 pb-20 sm:px-6 sm:pt-12">
+        <DashboardTitle groups={groups} />
+        <div className="flex flex-col gap-8">
+          <Outlet />
+        </div>
       </div>
     </SidebarInset>
   </SidebarProvider>

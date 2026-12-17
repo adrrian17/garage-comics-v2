@@ -36,6 +36,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { inlineLinkClass } from "@/components/help-page";
 import { getComicsToReview, reviewComic } from "@/functions/comics-review";
 import {
   REASON_MAX_LENGTH,
@@ -215,7 +216,7 @@ const ComicCard = ({
       </CardTitle>
       <CardDescription className="break-all">
         {comic.authorName} (
-        <a href={`mailto:${comic.authorEmail}`} className="underline">
+        <a href={`mailto:${comic.authorEmail}`} className={inlineLinkClass}>
           {comic.authorEmail}
         </a>
         ) · {editionSlotLabels[comic.slot]}
@@ -254,7 +255,7 @@ const ComicCard = ({
                           href={link}
                           target="_blank"
                           rel="noreferrer"
-                          className="underline"
+                          className={inlineLinkClass}
                         >
                           {new URL(link).hostname}
                         </a>
@@ -339,7 +340,7 @@ const ComicsPage = () => {
 
   return (
     <section className="flex flex-col gap-6">
-      <p className="text-muted-foreground text-sm">
+      <p className="text-muted-foreground text-lg">
         {data.edition.name} · {editionPhaseLabels[data.edition.phase]}
       </p>
       {data.canDecide ? null : (

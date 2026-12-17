@@ -76,42 +76,46 @@ const UnsentTransfersPage = () => {
     );
   }
 
-  return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Compra</TableHead>
-          <TableHead>Cómic</TableHead>
-          <TableHead>Autor</TableHead>
-          <TableHead>Monto</TableHead>
-          <TableHead>Estado</TableHead>
-          <TableHead>Detalle</TableHead>
-          <TableHead>Desde</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {transfers.map((transfer) => (
-          <TableRow key={transfer.orderItemId}>
-            <TableCell>{transfer.orderNumber}</TableCell>
-            <TableCell>{transfer.comicTitle}</TableCell>
-            <TableCell>{transfer.authorName}</TableCell>
-            <TableCell>
-              {formatCentavos(transfer.authorShareCentavos)}
-            </TableCell>
-            <TableCell>
-              <Badge variant={stateBadges[transfer.state]}>
-                {stateLabels[transfer.state]}
-              </Badge>
-            </TableCell>
-            <TableCell className="max-w-md whitespace-normal">
-              {detail(transfer)}
-            </TableCell>
-            <TableCell>{formatShortDateTime(transfer.createdAt)}</TableCell>
+  // Most Transfers share the same advice, so each piece of advice is shown once above the Transfers it applies to.
+  const byDetail = Map.groupBy(transfers, detail);
+
+  return [...byDetail].map(([advice, group]) => (
+    <section key={advice} className="flex flex-col gap-4">
+      <p className="text-muted-foreground max-w-3xl text-lg text-pretty">
+        {advice}
+      </p>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Compra</TableHead>
+            <TableHead>Cómic</TableHead>
+            <TableHead>Autor</TableHead>
+            <TableHead className="text-right">Monto</TableHead>
+            <TableHead>Estado</TableHead>
+            <TableHead>Desde</TableHead>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  );
+        </TableHeader>
+        <TableBody>
+          {group.map((transfer) => (
+            <TableRow key={transfer.orderItemId}>
+              <TableCell>{transfer.orderNumber}</TableCell>
+              <TableCell>{transfer.comicTitle}</TableCell>
+              <TableCell>{transfer.authorName}</TableCell>
+              <TableCell className="text-right">
+                {formatCentavos(transfer.authorShareCentavos)}
+              </TableCell>
+              <TableCell>
+                <Badge variant={stateBadges[transfer.state]}>
+                  {stateLabels[transfer.state]}
+                </Badge>
+              </TableCell>
+              <TableCell>{formatShortDateTime(transfer.createdAt)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </section>
+  ));
 };
 
 export const Route = createFileRoute("/admin/envios")({

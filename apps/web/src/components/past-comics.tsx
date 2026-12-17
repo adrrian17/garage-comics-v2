@@ -83,13 +83,15 @@ export const PastComics = ({
   canOffer: boolean;
 }) => (
   <section className="flex flex-col gap-4">
-    <h2 className="text-base font-semibold">De ediciones anteriores</h2>
-    <p className="text-muted-foreground text-sm">
+    <h2 className="font-display text-2xl font-semibold tracking-tight">
+      De ediciones anteriores
+    </h2>
+    <p className="text-muted-foreground">
       Ofrece como Trabajo previo un cómic que ya publicaste. Si ya estaba
       aprobado y no lo cambias, sigue aprobado.
     </p>
     {canOffer ? null : (
-      <p className="text-muted-foreground text-sm">
+      <p className="text-muted-foreground">
         Ya usaste tus dos lugares de Trabajo previo.
       </p>
     )}

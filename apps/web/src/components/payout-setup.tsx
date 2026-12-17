@@ -140,7 +140,7 @@ const TransfersCard = ({ sales }: { sales: PayoutSetupData["sales"] }) => (
   <Card>
     <CardHeader>
       <CardTitle>
-        <h2 className="text-base font-semibold">Envíos de fondos</h2>
+        <h2>Envíos de fondos</h2>
       </CardTitle>
       <CardDescription>
         Tu parte de cada cómic vendido, enviada a tu cuenta de Stripe.
@@ -198,7 +198,7 @@ export const PayoutSetup = ({
       <Card>
         <CardHeader>
           <CardTitle>
-            <h2 className="flex items-center gap-2 text-base font-semibold">
+            <h2 className="flex items-center gap-2">
               Cuenta para recibir tus pagos
               <Badge variant={copy.badgeVariant}>{copy.badge}</Badge>
             </h2>

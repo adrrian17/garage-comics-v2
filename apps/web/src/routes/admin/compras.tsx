@@ -147,7 +147,9 @@ const OrderSearch = ({ current }: { current: string | undefined }) => {
             }}
           />
         </Field>
-        <Button type="submit">Buscar</Button>
+        <Button type="submit" size="lg">
+          Buscar
+        </Button>
       </form>
     </search>
   );

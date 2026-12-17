@@ -9,39 +9,45 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(100% 0 0);
-  --foreground: oklch(14.5% 0 0);
-  --card: oklch(100% 0 0);
-  --card-foreground: oklch(14.5% 0 0);
-  --popover: oklch(100% 0 0);
-  --popover-foreground: oklch(14.5% 0 0);
-  --primary: oklch(20.5% 0 0);
-  --primary-foreground: oklch(98.5% 0 0);
-  --secondary: oklch(97% 0 0);
-  --secondary-foreground: oklch(20.5% 0 0);
-  --muted: oklch(97% 0 0);
-  --muted-foreground: oklch(55.6% 0 0);
-  --accent: oklch(97% 0 0);
-  --accent-foreground: oklch(20.5% 0 0);
+  /* The store's look: warm paper, ink and one print red taken from the logo. */
+  --background: oklch(98.4% 0.006 75);
+  --foreground: oklch(20% 0.014 45);
+  --card: oklch(99.4% 0.003 75);
+  --card-foreground: var(--foreground);
+  --popover: oklch(99.4% 0.003 75);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(20% 0.014 45);
+  --primary-foreground: oklch(98.4% 0.006 75);
+  --secondary: oklch(95.2% 0.012 70);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(95.2% 0.012 70);
+  --muted-foreground: oklch(43% 0.018 50);
+  --accent: oklch(95.2% 0.012 70);
+  --accent-foreground: var(--foreground);
   --destructive: oklch(57.7% 0.245 27.325);
   --success: #15803d;
-  --border: oklch(92.2% 0 0);
-  --input: oklch(92.2% 0 0);
-  --ring: oklch(70.8% 0 0);
+  --border: oklch(88.5% 0.014 65);
+  --input: oklch(79% 0.02 60);
+  --ring: oklch(55% 0.19 32);
+  --print: oklch(55% 0.19 32);
+  --print-foreground: oklch(99% 0.004 75);
+  --paper-deep: oklch(93.5% 0.03 58);
+  /* The poster's own paper, so its illustration bleeds into the page without a seam. */
+  --poster: oklch(87.6% 0.052 50);
   --chart-1: oklch(87% 0 0);
   --chart-2: oklch(55.6% 0 0);
   --chart-3: oklch(43.9% 0 0);
   --chart-4: oklch(37.1% 0 0);
   --chart-5: oklch(26.9% 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(98.5% 0 0);
-  --sidebar-foreground: oklch(14.5% 0 0);
-  --sidebar-primary: oklch(20.5% 0 0);
-  --sidebar-primary-foreground: oklch(98.5% 0 0);
-  --sidebar-accent: oklch(97% 0 0);
-  --sidebar-accent-foreground: oklch(20.5% 0 0);
-  --sidebar-border: oklch(92.2% 0 0);
-  --sidebar-ring: oklch(70.8% 0 0);
+  --radius: 0.75rem;
+  --sidebar: oklch(96.6% 0.011 72);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(93.4% 0.016 68);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 .dark {
@@ -81,7 +87,7 @@
 
 @theme inline {
   --font-sans: 'Figtree Variable', sans-serif;
-  --font-heading: var(--font-sans);
+  --font-heading: "Bricolage Grotesque Variable", var(--font-sans);
   --font-display: "Bricolage Grotesque Variable", var(--font-sans);
   --color-print: var(--print);
   --color-print-foreground: var(--print-foreground);
@@ -143,40 +149,8 @@
   }
 }
 
-/*
- * The public store's look: warm paper, ink and one print red taken from the logo.
- * Only the storefront layout applies it, so the Admin and Author dashboards keep the neutral theme above.
- * Menus render in a portal outside that layout, so on public pages they take the same tokens.
- */
-.storefront,
-body:has(.storefront) [data-slot="dropdown-menu-content"] {
-  --background: oklch(98.4% 0.006 75);
-  --foreground: oklch(20% 0.014 45);
-  --card: oklch(99.4% 0.003 75);
-  --card-foreground: var(--foreground);
-  --popover: oklch(99.4% 0.003 75);
-  --popover-foreground: var(--foreground);
-  --primary: oklch(20% 0.014 45);
-  --primary-foreground: oklch(98.4% 0.006 75);
-  --secondary: oklch(95.2% 0.012 70);
-  --secondary-foreground: var(--foreground);
-  --muted: oklch(95.2% 0.012 70);
-  --muted-foreground: oklch(43% 0.018 50);
-  --accent: oklch(95.2% 0.012 70);
-  --accent-foreground: var(--foreground);
-  --border: oklch(88.5% 0.014 65);
-  --input: oklch(79% 0.02 60);
-  --ring: oklch(55% 0.19 32);
-  --print: oklch(55% 0.19 32);
-  --print-foreground: oklch(99% 0.004 75);
-  --paper-deep: oklch(93.5% 0.03 58);
-  /* The poster's own paper, so its illustration bleeds into the page without a seam. */
-  --poster: oklch(87.6% 0.052 50);
-  --radius: 0.75rem;
-}
-
+/* The body's look on every page; the descendant rules also reach menus and dialogs rendered in a portal. */
 @utility storefront {
-
   background-color: var(--background);
   color: var(--foreground);
 

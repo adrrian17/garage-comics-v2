@@ -33,6 +33,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { inlineLinkClass } from "@/components/help-page";
 import { decideProposal, listProposals } from "@/functions/proposals";
 import { editionPhaseLabels } from "@/lib/edition";
 import { formatDateTime } from "@/lib/format";
@@ -175,7 +176,7 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => (
         <h2>{proposal.name}</h2>
       </CardTitle>
       <CardDescription className="break-all">
-        <a href={`mailto:${proposal.email}`} className="underline">
+        <a href={`mailto:${proposal.email}`} className={inlineLinkClass}>
           {proposal.email}
         </a>
         {proposal.portfolioUrl === null ? null : (
@@ -185,7 +186,7 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => (
               href={proposal.portfolioUrl}
               target="_blank"
               rel="noreferrer"
-              className="underline"
+              className={inlineLinkClass}
             >
               Portafolio
             </a>
@@ -276,7 +277,7 @@ const ProposalsPage = () => {
 
   return (
     <section className="flex flex-col gap-6">
-      <p className="text-muted-foreground text-sm">
+      <p className="text-muted-foreground text-lg">
         {data.edition.name} · {editionPhaseLabels[data.edition.phase]}
       </p>
       <StatusFilter current={estado} />

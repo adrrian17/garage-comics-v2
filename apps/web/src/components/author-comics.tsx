@@ -119,7 +119,6 @@ const SlotCard = ({
             <ComicForm slot={slot} comic={undefined} disabled={!canEdit} />
           ) : (
             <Button
-              variant="outline"
               disabled={!canEdit}
               onClick={() => {
                 setIsCreating(true);
@@ -233,7 +232,7 @@ export const AuthorComics = ({ data }: { data: MyComics }) => {
 
   return (
     <section className="flex max-w-3xl flex-col gap-6">
-      <p className="text-muted-foreground text-sm">
+      <p className="text-muted-foreground text-lg">
         {data.edition.name} · {editionPhaseLabels[data.phase]}
       </p>
       {data.canEdit ? null : (

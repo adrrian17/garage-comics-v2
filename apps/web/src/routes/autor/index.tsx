@@ -21,6 +21,8 @@ import {
 } from "@garage-comics/ui/components/table";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
+import { inlineLinkClass } from "@/components/help-page";
+import { pageLeadClass } from "@/components/page-intro";
 import { getAuthorHome } from "@/functions/authors";
 import { formatMxn, formatShortDateTime } from "@/lib/format";
 
@@ -30,15 +32,15 @@ const AuthorHome = () => {
 
   return (
     <>
-      <p className="text-muted-foreground text-sm">Hola {session?.user.name}</p>
+      <p className={pageLeadClass}>Hola {session?.user.name}</p>
       <Card>
         <CardHeader>
           <CardTitle>
-            <h2 className="text-base font-semibold">Mi página pública</h2>
+            <h2>Mi página pública</h2>
           </CardTitle>
           <CardDescription>
             Así te encuentran los lectores.{" "}
-            <Link to="/autor/perfil" className="underline">
+            <Link to="/autor/perfil" className={inlineLinkClass}>
               Edita tu perfil
             </Link>
             .
@@ -53,7 +55,7 @@ const AuthorHome = () => {
             <Link
               to="/autores/$slug"
               params={{ slug: profile.slug }}
-              className="underline"
+              className={inlineLinkClass}
             >
               Ver la página de {profile.displayName}
             </Link>
@@ -63,7 +65,7 @@ const AuthorHome = () => {
       <Card>
         <CardHeader>
           <CardTitle>
-            <h2 className="text-base font-semibold">Mis Inscripciones</h2>
+            <h2>Mis Inscripciones</h2>
           </CardTitle>
           <CardDescription>
             Solo puedes vender en las Ediciones en las que tienes Inscripción.
