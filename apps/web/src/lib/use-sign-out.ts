@@ -9,9 +9,9 @@ export const useSignOut = () => {
 
   const signOut = async () => {
     setIsPending(true);
-    const { error } = await authClient.signOut();
+    const result = await authClient.signOut().catch(() => null);
 
-    if (error) {
+    if (result === null || result.error) {
       setIsPending(false);
       toast.error("No pudimos cerrar tu sesión. Intenta de nuevo.");
 

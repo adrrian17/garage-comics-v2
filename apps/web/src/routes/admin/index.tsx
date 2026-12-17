@@ -47,7 +47,7 @@ const StatCard = ({
             // The link covers the whole card, as the public sibling-page cards do.
             <Link
               to={to}
-              className="group/stat hover:text-foreground focus-visible:after:ring-ring/50 inline-flex items-center gap-1.5 outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3"
+              className="group/stat hover:text-foreground focus-visible:after:inset-ring-ring/50 inline-flex items-center gap-1.5 outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:inset-ring-3"
             >
               {label}
               <ArrowRight

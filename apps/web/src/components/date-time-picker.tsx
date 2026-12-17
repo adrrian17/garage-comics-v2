@@ -47,6 +47,8 @@ export const DateTimePicker = ({
 }) => {
   const [day, setDay] = useState<Date>();
   const [time, setTime] = useState(defaultTime);
+  const [showError, setShowError] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   // The parent form clears its fields with form.reset(); this state is not a field, so clear it too.
@@ -56,6 +58,7 @@ export const DateTimePicker = ({
     const clear = () => {
       setDay(undefined);
       setTime(defaultTime);
+      setShowError(false);
     };
 
     form?.addEventListener("reset", clear);
@@ -70,6 +73,7 @@ export const DateTimePicker = ({
     day === undefined || !isTime(time) ? "" : `${toDay(day)}T${time}`;
 
   const shownTime = isTime(time) ? time : "--:--";
+  const invalid = showError && value === "";
 
   return (
     <div ref={wrapperRef} className="relative">
@@ -80,7 +84,10 @@ export const DateTimePicker = ({
             <button
               type="button"
               id={id}
-              className="border-input bg-card focus-visible:border-ring focus-visible:ring-ring/50 flex h-11 w-full items-center gap-2.5 rounded-lg border px-3.5 text-left text-base transition-colors outline-none focus-visible:ring-3"
+              ref={triggerRef}
+              data-invalid={invalid || undefined}
+              aria-describedby={invalid ? `${id}-error` : undefined}
+              className="border-input bg-card focus-visible:border-ring focus-visible:ring-ring/50 data-invalid:border-destructive flex h-11 w-full items-center gap-2.5 rounded-lg border px-3.5 text-left text-base transition-colors outline-none focus-visible:ring-3"
             >
               <CalendarDays
                 aria-hidden
@@ -105,7 +112,7 @@ export const DateTimePicker = ({
           />
           {/* The padding lives on a wrapper: a margin on the full-width Field pushed it past the popover's edge. */}
           <div className="border-t px-2 pt-3 pb-2">
-            <Field>
+            <Field data-invalid={!isTime(time) || undefined}>
               <FieldLabel htmlFor={`${id}-time`}>Hora</FieldLabel>
               <Input
                 id={`${id}-time`}
@@ -124,6 +131,13 @@ export const DateTimePicker = ({
           </div>
         </PopoverContent>
       </Popover>
+      {invalid && (
+        <p id={`${id}-error`} className="text-destructive mt-1 text-sm">
+          {day === undefined
+            ? "Elige una fecha."
+            : "Escribe una hora válida (HH:mm)."}
+        </p>
+      )}
       {/* Carries the value into FormData and the browser's required check; remounted per value since it is not editable. */}
       <input
         key={value}
@@ -132,6 +146,15 @@ export const DateTimePicker = ({
         required
         tabIndex={-1}
         aria-hidden
+        onInvalid={(event) => {
+          event.preventDefault();
+          setShowError(true);
+          const input = event.currentTarget;
+
+          if (input.form?.querySelector(":invalid") === input) {
+            triggerRef.current?.focus();
+          }
+        }}
         className="pointer-events-none absolute inset-x-0 bottom-0 h-px opacity-0"
       />
     </div>
