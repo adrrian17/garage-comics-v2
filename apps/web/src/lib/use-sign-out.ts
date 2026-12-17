@@ -4,12 +4,17 @@ import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { logoutConnect } from "@/lib/stripe-connect";
 
+const SIGN_OUT_TIMEOUT_MS = 10_000;
+
 export const useSignOut = () => {
   const [isPending, setIsPending] = useState(false);
 
   const signOut = async () => {
     setIsPending(true);
-    const result = await authClient.signOut().catch(() => null);
+
+    const result = await authClient
+      .signOut({ fetchOptions: { timeout: SIGN_OUT_TIMEOUT_MS } })
+      .catch(() => null);
 
     if (result === null || result.error) {
       setIsPending(false);
