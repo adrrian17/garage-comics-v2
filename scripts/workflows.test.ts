@@ -74,6 +74,19 @@ describe("check.yml", () => {
     }
   });
 
+  it("gives each check its own concurrency group, so they never cancel each other", () => {
+    const groups = [...jobs.values()].flatMap((job) => {
+      const group = /^ {6}group: (?<group>.+)$/mu.exec(job)?.groups?.group;
+
+      return group === undefined ? [] : [group];
+    });
+
+    expect(groups.length).toBeGreaterThan(1);
+    expect(new Set(groups).size).toBe(groups.length);
+    // `github.job` is empty in job-level concurrency, which put every check in one group.
+    expect(groups.join("\n")).not.toContain("github.job");
+  });
+
   it("makes the required Check job wait on every other check", () => {
     const needs = /^ {4}needs: \[(?<list>[^\]]+)\]$/mu
       .exec(jobOf(check, "check"))
