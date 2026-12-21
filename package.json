@@ -22,7 +22,9 @@
     "postinstall": "varlock codegen --path ./packages/db/",
     "fix": "vp check --fix",
     "test": "vp test",
-    "verify": "knip && jscpd && vp check && vp test && vp run -r build && bash scripts/check-invariants.sh"
+    "duplication": "jscpd",
+    "invariants": "bash scripts/check-invariants.sh",
+    "verify": "vp run knip && vp run duplication && vp check && vp test && vp run build && vp run invariants"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",

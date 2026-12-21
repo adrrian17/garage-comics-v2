@@ -1,52 +1,16 @@
-name: CI
+name: Deploy
 
+# Called by check.yml once every check passes, with the caller's event, so a PR deploys its preview and main deploys
+# production.
 on:
-  pull_request:
-  push:
-    branches:
-      - main
+  workflow_call:
 
 permissions:
   contents: read
 
-# Concurrency lives on each job: a new push cancels stale checks, but never a deploy halfway through.
 jobs:
-  check:
-    name: Check
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    concurrency:
-      group: ci-${{ github.event.pull_request.number || github.sha }}
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-        with:
-          # check-invariants diffs migrations against the base commit.
-          fetch-depth: 0
-
-      # Reads Node.js from package.json engines and Vite+ from the lockfile.
-      - name: Setup Vite+
-        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1
-        with:
-          node-version-file: package.json
-          cache: true
-
-      # The same command agents and people run locally: knip, duplication, format, lint, types, tests, build, repo invariants.
-      - name: Verify
-        run: vp run verify
-        env:
-          INVARIANTS_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-
-      # The build regenerates routeTree.gen.ts; a stale committed copy shows up here.
-      - name: Generated files are committed
-        run: git diff --exit-code
-
   deploy:
     name: Deploy
-    needs: check
-    # Fork PRs get no secrets.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     # The Watermarker container image builds here with Docker and pushes to Cloudflare.
     timeout-minutes: 30

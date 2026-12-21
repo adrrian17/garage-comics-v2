@@ -40,17 +40,70 @@ const stepsOf = (job: string) => job.split(/^ {6}- /mu).slice(1);
 const stepsReadingSecrets = (job: string) =>
   stepsOf(job).filter((step) => step.includes("secrets."));
 
-const ci = read("ci.yml");
+const check = read("check.yml");
+const deployWorkflow = read("deploy.yml");
+
 const cleanup = read("preview-cleanup.yml");
 
-describe("ci.yml", () => {
-  it("never gives the job that runs the PR's code a secret", () => {
-    expect(jobOf(ci, "check")).not.toContain("secrets.");
+const verifySteps =
+  /"verify": "(?<command>[^"]+)"/u
+    .exec(
+      readFileSync(
+        path.join(import.meta.dirname, "..", "package.json"),
+        "utf-8"
+      )
+    )
+    ?.groups?.command?.split(" && ") ?? [];
+
+describe("check.yml", () => {
+  const jobs = jobsOf(check);
+
+  it("never gives a job that runs the PR's code a secret", () => {
+    const withSecrets = [...jobs].flatMap(([name, job]) =>
+      job.includes("secrets.") ? [name] : []
+    );
+
+    expect(withSecrets).toStrictEqual([]);
+  });
+
+  it("runs every step of pnpm verify, so CI and a local run agree", () => {
+    expect(verifySteps.length).toBeGreaterThan(0);
+
+    for (const step of verifySteps) {
+      expect(check).toContain(`run: ${step}\n`);
+    }
+  });
+
+  it("makes the required Check job wait on every other check", () => {
+    const needs = /^ {4}needs: \[(?<list>[^\]]+)\]$/mu
+      .exec(jobOf(check, "check"))
+      ?.groups?.list?.split(", ");
+
+    const checks = [...jobs.keys()].filter(
+      (name) => name !== "check" && name !== "deploy"
+    );
+
+    expect(new Set(needs)).toStrictEqual(new Set(checks));
+  });
+
+  it("deploys only after Check, and never a fork's PR", () => {
+    const deploy = jobOf(check, "deploy");
+
+    expect(deploy).toContain("needs: check\n");
+    expect(deploy).toContain(
+      "github.event.pull_request.head.repo.full_name == github.repository"
+    );
+  });
+});
+
+describe("deploy.yml", () => {
+  const deploy = jobOf(deployWorkflow, "deploy");
+
+  it("runs only when check.yml calls it", () => {
+    expect(deployWorkflow).toMatch(/^on:\n {2}workflow_call:\n/mu);
   });
 
   it("gives secrets to the deploy step only", () => {
-    const deploy = jobOf(ci, "deploy");
-
     expect(beforeSteps(deploy)).not.toContain("secrets.");
     expect(stepsReadingSecrets(deploy)).toHaveLength(1);
     expect(stepsReadingSecrets(deploy)[0]).toMatch(
@@ -58,14 +111,8 @@ describe("ci.yml", () => {
     );
   });
 
-  it("never deploys a fork's PR, which gets no secrets", () => {
-    expect(beforeSteps(jobOf(ci, "deploy"))).toContain(
-      "github.event.pull_request.head.repo.full_name == github.repository"
-    );
-  });
-
-  it("checks out the deploy without keeping the token in git config", () => {
-    const checkout = stepsOf(jobOf(ci, "deploy")).find((step) =>
+  it("checks out without keeping the token in git config", () => {
+    const checkout = stepsOf(deploy).find((step) =>
       step.includes("actions/checkout")
     );
 
