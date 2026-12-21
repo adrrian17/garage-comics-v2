@@ -1,7 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  // Vendored agent skills are not part of the app.
-  "ignore": [".agents/**"],
   "workspaces": {
     ".": {
       // CodeRabbit loads this file by name.

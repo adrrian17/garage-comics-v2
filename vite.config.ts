@@ -19,12 +19,7 @@ const jsPlugins = selectJsPlugins([
 ]);
 
 // Not covered by Ultracite's shared ignores.
-const extraIgnores = [
-  "apps/web/.tanstack/**",
-  ".agents/**",
-  ".claude/**",
-  "packages/ui/**",
-];
+const extraIgnores = ["apps/web/.tanstack/**", ".claude/**", "packages/ui/**"];
 
 export default defineConfig({
   lint: {

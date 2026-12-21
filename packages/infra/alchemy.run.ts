@@ -24,6 +24,7 @@ const bucketProps = (props: Cloudflare.R2.BucketProps) =>
     return { ...props, forceDestroy: /^pr-\d+$/u.test(stage) };
   });
 
+// Every deploy applies the migrations this stage has not run yet; nothing else migrates a deployed database.
 export const db = Cloudflare.D1.Database("database", {
   migrations: "../../packages/db/src/migrations",
 });

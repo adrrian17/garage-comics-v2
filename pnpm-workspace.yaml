@@ -50,7 +50,7 @@ peerDependencyRules:
     "ultracite>eslint": "9"
 
 # pnpm 12 links agent skills that dependencies ship into .claude/skills once
-# approved. Skills here are curated through skills-lock.json, so deny these.
+# approved. This repo ships no agent skills, so deny these.
 permissions:
   "@tanstack/router-plugin":
     skills: false

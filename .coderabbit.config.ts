@@ -12,8 +12,6 @@ export default defineConfig({
       docstrings: { mode: "off" },
     },
     path_filters: [
-      "!.agents/**",
-      "!.claude/skills/**",
       "!apps/web/src/routeTree.gen.ts",
       "!packages/db/src/migrations/**/snapshot.json",
     ],
@@ -27,27 +25,7 @@ export default defineConfig({
   },
   knowledge_base: {
     code_guidelines: {
-      // Root AGENTS.md is read by default; docs/agents/* only cover their own folder without applyTo.
-      filePatterns: [
-        {
-          files: "GLOSSARY.md,docs/agents/code-style.md",
-          applyTo: "apps/**,packages/**",
-        },
-        {
-          files: "docs/agents/frontend.md",
-          applyTo: "apps/web/**,packages/ui/**",
-        },
-        {
-          files: "docs/agents/server-and-api.md",
-          applyTo:
-            "apps/web/src/server/**,apps/web/src/functions/**,apps/web/src/routes/api/**,apps/web/src/server.ts,packages/auth/**",
-        },
-        { files: "docs/agents/database.md", applyTo: "packages/db/**" },
-        {
-          files: "docs/agents/environment.md",
-          applyTo: "**/.env.schema,**/src/env*.ts",
-        },
-      ],
+      filePatterns: [{ files: "GLOSSARY.md", applyTo: "apps/**,packages/**" }],
     },
   },
 });

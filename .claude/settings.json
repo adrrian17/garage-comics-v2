@@ -11,8 +11,7 @@
       "Bash(alchemy:*)",
       "Bash(pnpm exec alchemy:*)",
       "Bash(npx alchemy:*)",
-      "Bash(vp exec alchemy:*)",
-      "Bash(pnpm db:migrate:deploy:*)"
+      "Bash(vp exec alchemy:*)"
     ]
   }
 }
