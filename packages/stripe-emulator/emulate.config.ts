@@ -5,11 +5,10 @@ import "varlock/auto-load";
 // The emulator listens where the app's STRIPE_API_URL points, and its checkout page links back to that address.
 const api = new URL(process.env.STRIPE_API_URL ?? "");
 
-// The emulator keeps state in memory, rejects inline `price_data`, ignores `expires_at`, and has no `/v1/accounts` or
-// `/v1/account_sessions` (emulate@0.13.1), so Connect onboarding needs real Stripe test keys with
-// STRIPE_API_URL=https://api.stripe.com in .env. Then there is nothing to emulate, and webhooks do not reach the local
-// app: test payouts with the ADMIN_EMAIL account at /admin/pagos. Connect events forward with
-// `stripe listen --forward-connect-to <url>/api/stripe/connect-webhook`; its secret goes in STRIPE_WEBHOOK_SECRET.
+// The emulator keeps state in memory, rejects inline `price_data`, ignores `expires_at` and lacks `/v1/accounts` and
+// `/v1/account_sessions` (emulate@0.13.1). Connect onboarding needs real Stripe test keys and STRIPE_API_URL=https://api.stripe.com
+// in .env; then nothing is emulated and webhooks miss the local app, so test payouts as ADMIN_EMAIL at /admin/pagos.
+// Forward Connect events with `stripe listen --forward-connect-to <url>/api/stripe/connect-webhook`; its secret goes in STRIPE_WEBHOOK_SECRET.
 if (api.hostname !== "localhost") {
   process.stdout.write(
     `STRIPE_API_URL is ${api.origin}, not the local emulator; the emulator stays off.\n`

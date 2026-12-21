@@ -89,6 +89,7 @@ const FilteredCatalog = ({ comics }: { comics: SellableComic[] }) => {
   // The search this box last put in the URL. Any other value came from outside: the box takes it and drops its pending write.
   const writtenBuscar = useRef(buscar);
 
+  // oxlint-disable-next-line garage-comics/no-unreasoned-state-sync -- takes a search from the URL that this box did not write.
   useEffect(() => {
     if (buscar === writtenBuscar.current) {
       return;
@@ -103,6 +104,7 @@ const FilteredCatalog = ({ comics }: { comics: SellableComic[] }) => {
     setSearch(buscar);
   }, [buscar]);
 
+  // oxlint-disable-next-line garage-comics/no-unreasoned-state-sync -- clears the pending URL timer on unmount.
   useEffect(
     () => () => {
       if (urlTimer.current !== null) {
@@ -114,6 +116,7 @@ const FilteredCatalog = ({ comics }: { comics: SellableComic[] }) => {
 
   // A link, Back or Forward lands on an entry with its own search: a pending write would overwrite it, and the box takes that search.
   // Replaces keep the same entry (this page's filter updates, router redirects), so they leave the box alone.
+  // oxlint-disable-next-line garage-comics/no-unreasoned-state-sync -- subscribes to router history.
   useEffect(
     () =>
       router.history.subscribe(({ action, location }) => {

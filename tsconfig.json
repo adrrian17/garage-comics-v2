@@ -1,3 +1,8 @@
 {
-  "extends": "@garage-comics/config/tsconfig.base.json"
+  "extends": "@garage-comics/config/tsconfig.base.json",
+  "compilerOptions": {
+    // The lint plugin runs as TypeScript under Node, which needs the `.ts` in each import.
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  }
 }

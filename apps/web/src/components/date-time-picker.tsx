@@ -52,6 +52,7 @@ export const DateTimePicker = ({
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   // The parent form clears its fields with form.reset(); this state is not a field, so clear it too.
+  // oxlint-disable-next-line garage-comics/no-unreasoned-state-sync -- listens for the parent form's DOM reset event.
   useEffect(() => {
     const form = wrapperRef.current?.closest("form");
 

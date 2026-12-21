@@ -104,6 +104,7 @@ const ConnectEmbed = ({
 
   const connect = getConnect(userId, publishableKey);
 
+  // oxlint-disable-next-line garage-comics/no-unreasoned-state-sync -- a timer that gives up on Stripe's embedded loader.
   useEffect(() => {
     const timeout = setTimeout(() => {
       setPhase((current) => (current === "loading" ? "failed" : current));

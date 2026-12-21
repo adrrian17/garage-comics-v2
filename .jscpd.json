@@ -1,0 +1,16 @@
+{
+  "path": ["apps", "packages"],
+  "threshold": 3,
+  "minLines": 10,
+  "minTokens": 50,
+  "reporters": ["console"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.tanstack/**",
+    "**/.alchemy/**",
+    "packages/ui/**",
+    "packages/db/src/migrations/**",
+    "apps/web/src/routeTree.gen.ts"
+  ]
+}

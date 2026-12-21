@@ -61,6 +61,7 @@ const DownloadLinkPage = () => {
     view.status === "open" &&
     view.comics.some((comic) => comic.state === "preparing");
 
+  // oxlint-disable-next-line garage-comics/no-unreasoned-state-sync -- polls the server on a timer while copies are being prepared.
   useEffect(() => {
     const timer = setInterval(() => {
       if (preparing) {

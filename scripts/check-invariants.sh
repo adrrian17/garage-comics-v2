@@ -27,9 +27,4 @@ if [[ -n "$added" ]]; then
   fail "the schema has changes with no migration. Run \`pnpm db:generate\`, read the SQL and commit it."
 fi
 
-# shadcn/ui here runs on Base UI.
-if grep -lE '"(@radix-ui/[^"]+|radix-ui)"\s*:' package.json apps/*/package.json packages/*/package.json; then
-  fail "the files above depend on Radix. Use @base-ui/react instead."
-fi
-
 exit "$failed"

@@ -97,11 +97,10 @@ const checkoutEvents = [
   "checkout.session.expired",
 ];
 
-// Stripe returns a signing secret only when it creates an endpoint; one missing from state can never be recovered, so
-// the deploy fails instead of uploading an empty secret. To recover, give the endpoint a new logical ID: Alchemy creates
-// the new endpoint and updates the Worker before it removes the old one. A failed deploy can leave an endpoint outside
-// Alchemy's state; its metadata names the stage and logical ID. Changing an endpoint's `connect` also needs a new ID,
-// because beta.85 can reuse the old endpoint during replacement and lose its secret.
+// Stripe returns a signing secret only when it creates an endpoint, so a secret missing from state fails the deploy instead
+// of uploading it empty. Recover by giving the endpoint a new logical ID: Alchemy creates it and updates the Worker before it
+// removes the old one, whose metadata names the stage and ID if a failed deploy orphaned it. Changing `connect` also needs a
+// new ID, because beta.85 can reuse the old endpoint during replacement and lose its secret.
 const requireSecret =
   (endpointId: string) => (secret: Redacted.Redacted | undefined) => {
     if (secret === undefined) {
@@ -126,18 +125,10 @@ const turnstileTestKeys = {
 };
 
 /**
- * The Worker's script name and custom domain on a deployed stage, the Stripe webhook signing secrets it verifies
- * deliveries with, and the keys of the Turnstile widget on the Proposal form.
- *
- * A deployed stage names its Worker after the stage, so its workers.dev URL is known before the Worker exists. Its two
- * Stripe endpoints are created from that URL first and their secrets go into the Worker's env like any other value.
- * Endpoints built from the Worker's own `url` would need the secrets bound back afterwards, and Alchemy uploads the
- * Worker before that binding resolves, leaving both secrets empty. Stripe only delivers to public URLs, so `alchemy dev`
- * creates no endpoints and reads both secrets from .env. The Turnstile widget only accepts its stage's hostname, so dev
- * uses Cloudflare's test keys instead.
- *
- * Only `production` gets the custom domain; a custom domain becomes the Worker's `Cloudflare.Worker.URL`, so the app's
- * links and Better Auth use it, while the Stripe endpoints stay on workers.dev, which keeps serving the Worker.
+ * The stage's Worker name, custom domain, Stripe webhook secrets and Turnstile keys. The Worker is named after the stage, so its
+ * workers.dev URL is known first and both Stripe endpoints are created from it: built from the Worker's own `url`, Alchemy would
+ * upload the Worker before the bound secrets resolve. `alchemy dev` creates no endpoints (Stripe needs public URLs) and uses test
+ * Turnstile keys. Only `production` gets the custom domain, which becomes `Cloudflare.Worker.URL`; Stripe stays on workers.dev.
  */
 const deployedWorker = Effect.gen(function* deployedWorker() {
   const alchemyContext = yield* Effect.serviceOption(AlchemyContext);

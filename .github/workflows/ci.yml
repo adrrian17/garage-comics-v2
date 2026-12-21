@@ -32,7 +32,7 @@ jobs:
           node-version-file: package.json
           cache: true
 
-      # The same command agents and people run locally: knip, format, lint, types, tests, build, repo invariants.
+      # The same command agents and people run locally: knip, duplication, format, lint, types, tests, build, repo invariants.
       - name: Verify
         run: vp run verify
         env:

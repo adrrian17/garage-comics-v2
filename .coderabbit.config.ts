@@ -1,6 +1,21 @@
 import { defineConfig } from "@coderabbitai/config";
 
+// Each of these keeps a guardrail; loosening one needs a reason in the PR description.
+const GUARDRAIL_FILES = [
+  "vite.config.ts",
+  "oxlint-plugin-garage-comics/**",
+  "knip.jsonc",
+  ".jscpd.json",
+  ".pnpmfile.cjs",
+  "scripts/check-invariants.sh",
+  "scripts/workflows.test.ts",
+  ".claude/settings.json",
+  "tsconfig.json",
+  "packages/config/tsconfig.base.json",
+];
+
 export default defineConfig({
+  language: "es",
   reviews: {
     high_level_summary: false,
     review_status: false,
@@ -8,8 +23,32 @@ export default defineConfig({
     auto_review: {
       enabled: true,
     },
+    slop_detection: {
+      enabled: true,
+      include_all_authors: true,
+    },
     pre_merge_checks: {
       docstrings: { mode: "off" },
+      description: { mode: "error" },
+      custom_checks: [
+        {
+          name: "Atomic writes and replay safety",
+          mode: "error",
+          instructions:
+            "Fail if a server function or webhook decides a write from a read made earlier instead of one atomic `UPDATE ... WHERE ... RETURNING` (or a D1 `batch`), if a Stripe webhook step is unsafe to replay or swallows a failure instead of answering 500 so Stripe retries, or if money is computed with floating point instead of whole MXN.",
+        },
+        {
+          name: "UI states, permissions and Spanish copy",
+          mode: "error",
+          instructions:
+            "Fail if an Admin or Author server function skips `adminMiddleware` or `authorMiddleware`, a rule is enforced only in the form and not on the server, a view that loads data lacks its empty or error state, or UI copy or accessibility text (`aria-label`, `sr-only`, `title`) is not Mexican Spanish with the UI words from GLOSSARY.md.",
+        },
+        {
+          name: "Guardrail integrity",
+          mode: "error",
+          instructions: `Fail if the PR loosens a guardrail (${GUARDRAIL_FILES.join(", ")}) or adds a lint suppression without saying why in the PR description, adds a dependency without a stated need, or leaves the replaced implementation behind.`,
+        },
+      ],
     },
     path_filters: [
       "!apps/web/src/routeTree.gen.ts",

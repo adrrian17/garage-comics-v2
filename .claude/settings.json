@@ -13,5 +13,18 @@
       "Bash(npx alchemy:*)",
       "Bash(vp exec alchemy:*)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pnpm run fix"
+          }
+        ]
+      }
+    ]
   }
 }

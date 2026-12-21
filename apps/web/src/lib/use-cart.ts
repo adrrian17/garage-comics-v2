@@ -21,6 +21,7 @@ const listeners = new Set<() => void>();
 const readStorage = () => {
   try {
     return localStorage.getItem(STORAGE_KEY);
+    // oxlint-disable-next-line garage-comics/no-silent-catch-fallback -- storage throws in private mode or when blocked; no cart then.
   } catch {
     return null;
   }
