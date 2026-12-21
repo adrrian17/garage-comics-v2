@@ -54,6 +54,7 @@ const CartPage = () => {
   const [failed, setFailed] = useState(false);
   const [droppedCount, setDroppedCount] = useState(0);
 
+  // oxlint-disable-next-line garage-comics/no-unreasoned-state-sync -- the cart lives in localStorage, so the route loader on the server cannot see its ids.
   useEffect(() => {
     let current = true;
 

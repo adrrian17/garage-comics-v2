@@ -129,11 +129,10 @@ const recordFailure = async (db: Database, job: CopyJob, error: string) => {
 };
 
 /**
- * The next copy to hand to the container, or undefined when none is left. On the way, adopts every copy an earlier attempt
- * finished: R2 writes a key whole or not at all and the key is this link's alone, so a copy in the bucket is a finished copy,
- * even when the wake-up that wrote it crashed before saving `readyAt`.
- * A last attempt that left neither a copy nor an error crashed: the runtime runs one alarm at a time per Durable Object, so it is
- * not still running. It is given up on, or the Customer's page would show it preparing forever.
+ * The next copy to hand to the container, or undefined when none is left. It first adopts every copy an earlier attempt finished:
+ * R2 writes a key whole or not at all and the key is this link's alone, so a copy in the bucket is finished even without `readyAt`.
+ * A last attempt with neither a copy nor an error crashed, since a Durable Object runs one alarm at a time. It is given up on,
+ * or the Customer's page would show it preparing forever.
  */
 const nextJob = async (db: Database, downloadLinkId: string, now: Date) => {
   const copies = await unreadyCopies(db, downloadLinkId, now);

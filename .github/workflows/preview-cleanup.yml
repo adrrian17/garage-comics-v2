@@ -10,7 +10,7 @@ permissions:
   # Destroying the stage deletes its preview comment.
   pull-requests: write
 
-# Shares the deploy job's group in ci.yml so a destroy never overlaps a deploy of the same PR.
+# Shares the deploy job's group in deploy.yml so a destroy never overlaps a deploy of the same PR.
 concurrency:
   group: deploy-pr-${{ github.event.number }}
   cancel-in-progress: false

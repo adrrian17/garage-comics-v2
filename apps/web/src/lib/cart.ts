@@ -20,6 +20,7 @@ export const parseStoredCart = (raw: string | null): string[] => {
       .filter((id): id is string => typeof id === "string" && id !== "");
 
     return [...new Set(ids)].slice(0, CART_MAX_ITEMS);
+    // oxlint-disable-next-line garage-comics/no-silent-catch-fallback -- a corrupt stored cart is client data we can only drop.
   } catch {
     return [];
   }

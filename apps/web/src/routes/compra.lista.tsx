@@ -15,6 +15,7 @@ const OrderPlacedPage = () => {
   const { clear } = useCart();
 
   // The Customer got as far as paying, so the cart has done its job. Stripe's redirect proves nothing about the payment; the webhook confirms it.
+  // oxlint-disable-next-line garage-comics/no-unreasoned-state-sync -- clears the cart in localStorage, which only exists in the browser.
   useEffect(() => {
     clear();
   }, [clear]);

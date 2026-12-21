@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.production)",
+      "Bash(pnpm deploy:*)",
+      "Bash(pnpm destroy:*)",
+      "Bash(pnpm run deploy:*)",
+      "Bash(pnpm run destroy:*)",
+      "Bash(alchemy:*)",
+      "Bash(pnpm exec alchemy:*)",
+      "Bash(npx alchemy:*)",
+      "Bash(vp exec alchemy:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pnpm run fix"
+          }
+        ]
+      }
+    ]
+  }
+}

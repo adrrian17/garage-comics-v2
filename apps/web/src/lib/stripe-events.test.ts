@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vite-plus/test";
 
-import { routeCheckoutEvent } from "./stripe-events";
+import { handledCheckoutEvents, routeCheckoutEvent } from "./stripe-events";
 
 interface SessionFixture {
   payment_status?: string;
@@ -170,5 +172,23 @@ describe(routeCheckoutEvent, () => {
         reason: "unhandled_event",
       });
     });
+  });
+});
+
+describe("the Stripe endpoint each stage deploys", () => {
+  it("subscribes to exactly the events the webhook handles", () => {
+    const stack = readFileSync(
+      new URL("../../../../packages/infra/alchemy.run.ts", import.meta.url),
+      "utf-8"
+    );
+
+    const list = /const checkoutEvents = \[(?<events>[^\]]*)\]/u.exec(stack)
+      ?.groups?.events;
+
+    const subscribed = [...(list ?? "").matchAll(/"(?<event>[^"]+)"/gu)].map(
+      (match) => match.groups?.event
+    );
+
+    expect(new Set(subscribed)).toStrictEqual(new Set(handledCheckoutEvents));
   });
 });

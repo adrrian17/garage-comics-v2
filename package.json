@@ -21,7 +21,10 @@
     "env:generate": "varlock codegen --path ./packages/db/",
     "postinstall": "varlock codegen --path ./packages/db/",
     "fix": "vp check --fix",
-    "test": "vp test"
+    "test": "vp test",
+    "duplication": "jscpd",
+    "invariants": "bash scripts/check-invariants.sh",
+    "verify": "vp run knip && vp run duplication && vp check && vp test && vp run build && vp run invariants"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",
@@ -33,6 +36,7 @@
     "eslint-plugin-github": "6.1.2",
     "eslint-plugin-sonarjs": "^4.2.2",
     "eslint-plugin-tsdoc": "^0.5.4",
+    "jscpd": "5.4.3",
     "knip": "^6.44.2",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0",
