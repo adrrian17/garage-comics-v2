@@ -21,7 +21,8 @@
     "env:generate": "varlock codegen --path ./packages/db/",
     "postinstall": "varlock codegen --path ./packages/db/",
     "fix": "vp check --fix",
-    "test": "vp test"
+    "test": "vp test",
+    "verify": "knip && vp check && vp test && vp run -r build && bash scripts/check-invariants.sh"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",

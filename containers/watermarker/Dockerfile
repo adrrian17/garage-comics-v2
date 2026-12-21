@@ -6,6 +6,8 @@ RUN pip install --no-cache-dir pikepdf==10.18.2
 WORKDIR /app
 COPY stamp.py server.py ./
 
+# The self-check covers one page. After changing stamp.py, also run fixture/measure.py (needs pikepdf and poppler)
+# and keep every hazard page passing.
 RUN python stamp.py --self-check
 
 USER nobody

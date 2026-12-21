@@ -56,6 +56,11 @@ permissions:
     skills: false
   drizzle-kit:
     skills: false
+# cloudflare: a `Website.Vite` build resolves every Effect in `env` to inline `VITE_*` values, R2.S3Credentials
+# included, which fails the deploy with `Service not found: Cloudflare.Workers.WorkerEnvironment`. The patch skips it
+# as Alchemy already does for Container. Still unfixed in beta.87; drop it once `resolveViteEnv` skips `isS3Credentials`.
+# stripe: compares the create-time `connect` flag with the saved one. Stripe's nullable `application` field otherwise
+# makes the provider replace a Connect endpoint on a later deploy.
 patchedDependencies:
   "@alchemy.run/cloudflare@2.0.0-beta.85": patches/@alchemy.run__cloudflare@2.0.0-beta.85.patch
   "@alchemy.run/stripe@2.0.0-beta.85": patches/@alchemy.run__stripe@2.0.0-beta.85.patch

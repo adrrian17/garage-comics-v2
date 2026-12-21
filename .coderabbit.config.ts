@@ -47,10 +47,6 @@ export default defineConfig({
           files: "docs/agents/environment.md",
           applyTo: "**/.env.schema,**/src/env*.ts",
         },
-        {
-          files: "docs/agents/deployment.md",
-          applyTo: "packages/infra/**,apps/web/cloudflare-env.d.ts",
-        },
       ],
     },
   },

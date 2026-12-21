@@ -97,7 +97,10 @@ const checkoutEvents = [
 ];
 
 // Stripe returns a signing secret only when it creates an endpoint; one missing from state can never be recovered, so
-// the deploy fails instead of uploading an empty secret. See "Stripe webhooks" in docs/agents/deployment.md.
+// the deploy fails instead of uploading an empty secret. To recover, give the endpoint a new logical ID: Alchemy creates
+// the new endpoint and updates the Worker before it removes the old one. A failed deploy can leave an endpoint outside
+// Alchemy's state; its metadata names the stage and logical ID. Changing an endpoint's `connect` also needs a new ID,
+// because beta.85 can reuse the old endpoint during replacement and lose its secret.
 const requireSecret =
   (endpointId: string) => (secret: Redacted.Redacted | undefined) => {
     if (secret === undefined) {
@@ -173,6 +176,7 @@ const deployedWorker = Effect.gen(function* deployedWorker() {
     connect: true,
   });
 
+  // Needs the Account permission `Turnstile Sites: Edit` on CLOUDFLARE_API_TOKEN.
   const turnstile = yield* Cloudflare.Turnstile.Widget("proposal-form", {
     domains: [
       `${name}.${subdomain}.workers.dev`,

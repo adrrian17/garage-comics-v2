@@ -42,6 +42,8 @@ Then, run the development server:
 pnpm run dev
 ```
 
+`alchemy dev` builds and runs the Watermarker container with local Docker, so start Docker first.
+
 `pnpm dev` runs through [portless](https://github.com/vercel-labs/portless), which picks a free port and serves the app at [https://garage-comics.localhost](https://garage-comics.localhost). Pages, server functions and the Better Auth API (`/api/auth/*`) are served by the same Worker.
 
 ## UI Customization

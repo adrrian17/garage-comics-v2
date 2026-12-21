@@ -47,6 +47,9 @@ const lapseEvents = new Set([
   "checkout.session.async_payment_failed",
 ]);
 
+/** Every event `routeCheckoutEvent` acts on; each stage's Stripe endpoint subscribes to exactly these. */
+export const handledCheckoutEvents = [...paymentEvents, ...lapseEvents];
+
 const routePayment = (session: CheckoutSession): CheckoutEventAction => {
   if (session.payment_status !== "paid") {
     return { kind: "ignore", reason: "not_paid" };
