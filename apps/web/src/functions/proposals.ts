@@ -1,5 +1,8 @@
-import type { edition } from "@garage-comics/db/schema/editions";
-import { proposal, proposalStatuses } from "@garage-comics/db/schema/editions";
+import {
+  edition,
+  proposal,
+  proposalStatuses,
+} from "@garage-comics/db/schema/editions";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { env } from "cloudflare:workers";
@@ -191,9 +194,17 @@ export const decideProposal = createServerFn({ method: "POST" })
       return { status: "stale" as const };
     }
 
+    // Read again: accepting is what locks the Registration price, so the copy read above may quote one that changed since.
+    const decidedEdition =
+      (await db
+        .select()
+        .from(edition)
+        .where(eq(edition.id, decided.editionId))
+        .get()) ?? active;
+
     const notified = await sendNotification({
       to: decided.email,
-      ...decisionEmails[data.decision](active, now, decided.id),
+      ...decisionEmails[data.decision](decidedEdition, now, decided.id),
     });
 
     return { status: "decided" as const, notified, email: decided.email };

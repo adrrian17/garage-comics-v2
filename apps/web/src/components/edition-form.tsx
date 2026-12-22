@@ -55,6 +55,7 @@ export const EditionForm = ({
     event.preventDefault();
     const form = event.currentTarget;
     setIsPending(true);
+    setFailure(undefined);
 
     const result = await submit(new FormData(form)).catch(() => null);
 
@@ -80,7 +81,6 @@ export const EditionForm = ({
       return;
     }
 
-    setFailure(undefined);
     await onSaved(form);
   };
 

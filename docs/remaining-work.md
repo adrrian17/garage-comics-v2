@@ -10,6 +10,7 @@ What Garage Cómics v1 still needs, compared against `docs/specs/0001-garage-com
 
 ## Smaller improvements
 
+- Refuse an Edition edit made from an outdated page. `updateEdition` saves every field, so an Admin who only renames an Edition can undo a date that another Admin changed in the meantime.
 - Email an Author when Stripe asks for new account details. Garage Cómics is responsible for collecting them.
 - Delete replaced covers and PDFs from the `comics` bucket. A file may still belong to an older Edition, so check every `edition_comic` row first.
 - Add a sitemap, and Open Graph tags so that shared comic links show a cover.
