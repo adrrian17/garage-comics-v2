@@ -173,34 +173,30 @@ export const decideProposal = createServerFn({ method: "POST" })
       return { status: "stale" as const };
     }
 
-    // Matching on the `from` status and the active Edition makes the change atomic: a Proposal decided elsewhere, or left over from an older Edition, is left alone.
-    const [decided] = await db
-      .update(proposal)
-      .set({
-        status: to,
-        decidedAt: now,
-        acceptedAt: data.decision === "accept" ? now : null,
-      })
-      .where(
-        and(
-          eq(proposal.id, data.id),
-          eq(proposal.status, from),
-          eq(proposal.editionId, active.id)
+    // One transaction: accepting locks the Registration price, so the Edition read right after it holds the price the email must quote.
+    const [[decided], [decidedEdition]] = await db.batch([
+      // Matching on the `from` status and the active Edition makes the change atomic: a Proposal decided elsewhere, or left over from an older Edition, is left alone.
+      db
+        .update(proposal)
+        .set({
+          status: to,
+          decidedAt: now,
+          acceptedAt: data.decision === "accept" ? now : null,
+        })
+        .where(
+          and(
+            eq(proposal.id, data.id),
+            eq(proposal.status, from),
+            eq(proposal.editionId, active.id)
+          )
         )
-      )
-      .returning();
+        .returning(),
+      db.select().from(edition).where(eq(edition.id, active.id)),
+    ]);
 
-    if (decided === undefined) {
+    if (decided === undefined || decidedEdition === undefined) {
       return { status: "stale" as const };
     }
-
-    // Read again: accepting is what locks the Registration price, so the copy read above may quote one that changed since.
-    const decidedEdition =
-      (await db
-        .select()
-        .from(edition)
-        .where(eq(edition.id, decided.editionId))
-        .get()) ?? active;
 
     const notified = await sendNotification({
       to: decided.email,
