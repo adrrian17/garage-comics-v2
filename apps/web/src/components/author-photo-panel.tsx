@@ -106,7 +106,8 @@ export const AuthorPhotoPanel = ({
               }}
             />
             <FieldDescription>
-              La recortamos en un cuadrado. Se ve en tu página pública.
+              Usamos el centro de la imagen, en un círculo. Se ve en tu página
+              pública.
             </FieldDescription>
           </Field>
         </div>

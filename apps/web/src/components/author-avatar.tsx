@@ -5,7 +5,7 @@ import { initials } from "@/lib/author";
 const PHOTO_PIXELS = 192;
 
 /**
- * An Author's photo, or their initials when they have none, both on the `seal` shape.
+ * An Author's photo in a circle, or their initials on the `seal` shape when they have none.
  * It is decorative: the name always sits next to it, so a screen reader skips it.
  */
 export const AuthorAvatar = ({
@@ -38,7 +38,7 @@ export const AuthorAvatar = ({
       aria-hidden
       width={PHOTO_PIXELS}
       height={PHOTO_PIXELS}
-      className={cn("seal bg-muted object-cover", className)}
+      className={cn("bg-muted rounded-full object-cover", className)}
     />
   );
 };
