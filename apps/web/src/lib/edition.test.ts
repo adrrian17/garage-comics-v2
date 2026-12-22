@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { editionInput, editionPhase } from "./edition";
+import { editionInput, editionPhase, toMexicoCityDateTime } from "./edition";
 
 const windows = {
   proposalsOpenAt: new Date("2027-01-10T12:00:00Z"),
@@ -81,5 +81,53 @@ describe("the Edition form", () => {
     });
 
     expect(result.success).toBeFalsy();
+  });
+
+  it.each([
+    ["9", false],
+    ["10", true],
+  ])("with a Registration price of $%s, valid is %s", (price, valid) => {
+    const result = editionInput.safeParse({
+      ...form,
+      registrationPriceMxn: price,
+    });
+
+    expect(result.success).toBe(valid);
+  });
+});
+
+describe(toMexicoCityDateTime, () => {
+  it("writes a stored date as Mexico City wall-clock time", () => {
+    expect(toMexicoCityDateTime(at("2027-01-10T15:00:00Z"))).toBe(
+      "2027-01-10T09:00"
+    );
+  });
+
+  it("moves to the previous day when UTC is already past midnight", () => {
+    expect(toMexicoCityDateTime(at("2027-03-21T05:59:00Z"))).toBe(
+      "2027-03-20T23:59"
+    );
+  });
+
+  it("gives back the dates a form submitted", () => {
+    const form = {
+      name: "Edición 2027",
+      proposalsOpenAt: "2027-01-10T00:00",
+      proposalsCloseAt: "2027-02-10T23:59",
+      salesOpenAt: "2027-03-10T10:00",
+      salesCloseAt: "2027-03-20T23:59",
+      registrationPriceMxn: "500",
+    };
+
+    const parsed = editionInput.parse(form);
+
+    expect(toMexicoCityDateTime(parsed.proposalsOpenAt)).toBe(
+      form.proposalsOpenAt
+    );
+    expect(toMexicoCityDateTime(parsed.proposalsCloseAt)).toBe(
+      form.proposalsCloseAt
+    );
+    expect(toMexicoCityDateTime(parsed.salesOpenAt)).toBe(form.salesOpenAt);
+    expect(toMexicoCityDateTime(parsed.salesCloseAt)).toBe(form.salesCloseAt);
   });
 });

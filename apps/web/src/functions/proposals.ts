@@ -1,5 +1,8 @@
-import type { edition } from "@garage-comics/db/schema/editions";
-import { proposal, proposalStatuses } from "@garage-comics/db/schema/editions";
+import {
+  edition,
+  proposal,
+  proposalStatuses,
+} from "@garage-comics/db/schema/editions";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { env } from "cloudflare:workers";
@@ -170,30 +173,34 @@ export const decideProposal = createServerFn({ method: "POST" })
       return { status: "stale" as const };
     }
 
-    // Matching on the `from` status and the active Edition makes the change atomic: a Proposal decided elsewhere, or left over from an older Edition, is left alone.
-    const [decided] = await db
-      .update(proposal)
-      .set({
-        status: to,
-        decidedAt: now,
-        acceptedAt: data.decision === "accept" ? now : null,
-      })
-      .where(
-        and(
-          eq(proposal.id, data.id),
-          eq(proposal.status, from),
-          eq(proposal.editionId, active.id)
+    // One transaction: accepting locks the Registration price, so the Edition read right after it holds the price the email must quote.
+    const [[decided], [decidedEdition]] = await db.batch([
+      // Matching on the `from` status and the active Edition makes the change atomic: a Proposal decided elsewhere, or left over from an older Edition, is left alone.
+      db
+        .update(proposal)
+        .set({
+          status: to,
+          decidedAt: now,
+          acceptedAt: data.decision === "accept" ? now : null,
+        })
+        .where(
+          and(
+            eq(proposal.id, data.id),
+            eq(proposal.status, from),
+            eq(proposal.editionId, active.id)
+          )
         )
-      )
-      .returning();
+        .returning(),
+      db.select().from(edition).where(eq(edition.id, active.id)),
+    ]);
 
-    if (decided === undefined) {
+    if (decided === undefined || decidedEdition === undefined) {
       return { status: "stale" as const };
     }
 
     const notified = await sendNotification({
       to: decided.email,
-      ...decisionEmails[data.decision](active, now, decided.id),
+      ...decisionEmails[data.decision](decidedEdition, now, decided.id),
     });
 
     return { status: "decided" as const, notified, email: decided.email };

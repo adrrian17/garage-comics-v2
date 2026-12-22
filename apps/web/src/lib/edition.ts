@@ -54,13 +54,22 @@ const isRealDateTime = (value: string) => {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 };
 
+const MEXICO_CITY_OFFSET_MS = 6 * 60 * 60 * 1000;
+
 const mexicoCityDateTime = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/u, "Falta una fecha.")
   .refine(isRealDateTime, "Esa fecha no existe.")
   .transform((value) => new Date(`${value}:00-06:00`));
 
+/** A stored date as the `YYYY-MM-DDTHH:mm` form value, the inverse of the transform above and on the same fixed offset. */
+export const toMexicoCityDateTime = (date: Date) =>
+  new Date(date.getTime() - MEXICO_CITY_OFFSET_MS).toISOString().slice(0, 16);
+
 export const EDITION_NAME_MAX_LENGTH = 80;
+
+/** The smallest charge Stripe accepts in MXN. A lower price would lock on the first acceptance with no way to pay it. */
+export const REGISTRATION_MIN_PRICE_MXN = 10;
 
 export const editionInput = z
   .object({
@@ -76,7 +85,10 @@ export const editionInput = z
     registrationPriceMxn: z.coerce
       .number()
       .int("La Inscripción va en pesos enteros.")
-      .positive("La Inscripción debe costar más de $0."),
+      .min(
+        REGISTRATION_MIN_PRICE_MXN,
+        `La Inscripción debe costar al menos $${REGISTRATION_MIN_PRICE_MXN}.`
+      ),
   })
   .refine(editionDatesInOrder, {
     message:
