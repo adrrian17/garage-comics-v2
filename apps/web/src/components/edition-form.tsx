@@ -12,7 +12,11 @@ import type { SubmitEvent } from "react";
 
 import { DateTimePicker } from "@/components/date-time-picker";
 import type { listEditions } from "@/functions/editions";
-import { EDITION_NAME_MAX_LENGTH, toMexicoCityDateTime } from "@/lib/edition";
+import {
+  EDITION_NAME_MAX_LENGTH,
+  REGISTRATION_MIN_PRICE_MXN,
+  toMexicoCityDateTime,
+} from "@/lib/edition";
 
 type Edition = Awaited<ReturnType<typeof listEditions>>[number];
 
@@ -138,7 +142,7 @@ export const EditionForm = ({
             name="registrationPriceMxn"
             type="number"
             inputMode="numeric"
-            min={1}
+            min={REGISTRATION_MIN_PRICE_MXN}
             step={1}
             defaultValue={edition?.registrationPriceMxn}
             readOnly={edition?.locks.price === true}
@@ -147,7 +151,7 @@ export const EditionForm = ({
           <FieldDescription>
             {edition?.locks.price === true
               ? "El precio no se puede cambiar porque ya se aceptó una Propuesta con ese precio."
-              : "En pesos enteros. Debe cubrir los costos de Stripe Connect por Autor."}
+              : `En pesos enteros, de $${REGISTRATION_MIN_PRICE_MXN} en adelante. Debe cubrir los costos de Stripe Connect por Autor.`}
           </FieldDescription>
         </Field>
         {failure === undefined ? null : (

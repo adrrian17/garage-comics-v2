@@ -82,6 +82,18 @@ describe("the Edition form", () => {
 
     expect(result.success).toBeFalsy();
   });
+
+  it.each([
+    ["9", false],
+    ["10", true],
+  ])("with a Registration price of $%s, valid is %s", (price, valid) => {
+    const result = editionInput.safeParse({
+      ...form,
+      registrationPriceMxn: price,
+    });
+
+    expect(result.success).toBe(valid);
+  });
 });
 
 describe(toMexicoCityDateTime, () => {

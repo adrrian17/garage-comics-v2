@@ -68,6 +68,9 @@ export const toMexicoCityDateTime = (date: Date) =>
 
 export const EDITION_NAME_MAX_LENGTH = 80;
 
+/** The smallest charge Stripe accepts in MXN. A lower price would lock on the first acceptance with no way to pay it. */
+export const REGISTRATION_MIN_PRICE_MXN = 10;
+
 export const editionInput = z
   .object({
     name: z
@@ -82,7 +85,10 @@ export const editionInput = z
     registrationPriceMxn: z.coerce
       .number()
       .int("La Inscripción va en pesos enteros.")
-      .positive("La Inscripción debe costar más de $0."),
+      .min(
+        REGISTRATION_MIN_PRICE_MXN,
+        `La Inscripción debe costar al menos $${REGISTRATION_MIN_PRICE_MXN}.`
+      ),
   })
   .refine(editionDatesInOrder, {
     message:
