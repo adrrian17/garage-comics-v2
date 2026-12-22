@@ -200,7 +200,7 @@ export const registerPayment = async (
         editionId: found.edition.id,
         userId,
         proposalId: found.proposal.id,
-        // Editions never change their price after creation, so this is what the proposer paid.
+        // The price is locked once a Proposal has been accepted (updateEditionUnlessLocked), so this is the price the acceptance email quoted and what the proposer paid.
         amountMxn: found.edition.registrationPriceMxn,
         stripeCheckoutSessionId: session.id,
       })

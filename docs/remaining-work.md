@@ -4,10 +4,9 @@ What Garage Cómics v1 still needs, compared against `docs/specs/0001-garage-com
 
 ## Features
 
-1. **Edit an Edition.** `/admin/ediciones` can create and activate an Edition, but not change one. A wrong date can only be fixed in the database. The spec does not ask for this, but we need it before a real Edition opens. `registerPayment` in `apps/web/src/server/registrations.ts` records the Edition's current price as the amount paid, so a price change must not affect Registrations that are already being paid.
-2. **See past Editions.** Story 3 is partly done. The data is kept and `/admin/compras` lists Orders from every Edition, but `/admin/propuestas` shows only the active Edition and `/admin/comics` reviews one Edition at a time.
-3. **Resolve a stuck Transfer.** `/admin/envios` is read-only. An Admin cannot retry a Transfer or mark one as sent by hand, so a Transfer sent by hand in Stripe stays on the list.
-4. **Resend the acceptance email.** When the email with the Registration payment link fails, the Admin sees a warning but has no button to send it again.
+1. **See past Editions.** Story 3 is partly done. The data is kept and `/admin/compras` lists Orders from every Edition, but `/admin/propuestas` shows only the active Edition and `/admin/comics` reviews one Edition at a time.
+2. **Resolve a stuck Transfer.** `/admin/envios` is read-only. An Admin cannot retry a Transfer or mark one as sent by hand, so a Transfer sent by hand in Stripe stays on the list.
+3. **Resend the acceptance email.** When the email with the Registration payment link fails, the Admin sees a warning but has no button to send it again.
 
 ## Smaller improvements
 

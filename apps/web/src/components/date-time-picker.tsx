@@ -25,6 +25,30 @@ const TIME_PATTERN = "([01][0-9]|2[0-3]):[0-5][0-9]";
 const isTime = (text: string) =>
   new RegExp(`^${TIME_PATTERN}$`, "u").test(text);
 
+interface PickerValue {
+  day?: Date;
+  time: string;
+}
+
+/** Splits a `YYYY-MM-DDTHH:mm` value into the calendar day and the time the picker holds. */
+const parseValue = (
+  value: string | undefined,
+  fallbackTime: string
+): PickerValue => {
+  if (value === undefined) {
+    return { time: fallbackTime };
+  }
+
+  const [year, month, dayOfMonth, hour, minute] = value
+    .split(/[-T:]/u)
+    .map(Number);
+
+  return {
+    day: new Date(year, month - 1, dayOfMonth),
+    time: `${pad(hour)}:${pad(minute)}`,
+  };
+};
+
 const dayLabel = new Intl.DateTimeFormat("es-MX", {
   day: "numeric",
   month: "short",
@@ -39,14 +63,26 @@ export const DateTimePicker = ({
   id,
   name,
   defaultTime,
+  defaultValue,
+  disabled = false,
 }: {
   id: string;
   name: string;
   /** The time a newly picked day starts with, as `HH:mm`. */
   defaultTime: string;
+  /** The value the field starts with and returns to on form.reset(), as `YYYY-MM-DDTHH:mm`. Empty when omitted. */
+  defaultValue?: string;
+  /** Cannot be opened, but still submits its value. */
+  disabled?: boolean;
 }) => {
-  const [day, setDay] = useState<Date>();
-  const [time, setTime] = useState(defaultTime);
+  const [day, setDay] = useState(
+    () => parseValue(defaultValue, defaultTime).day
+  );
+
+  const [time, setTime] = useState(
+    () => parseValue(defaultValue, defaultTime).time
+  );
+
   const [showError, setShowError] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -57,8 +93,10 @@ export const DateTimePicker = ({
     const form = wrapperRef.current?.closest("form");
 
     const clear = () => {
-      setDay(undefined);
-      setTime(defaultTime);
+      const initial = parseValue(defaultValue, defaultTime);
+
+      setDay(initial.day);
+      setTime(initial.time);
       setShowError(false);
     };
 
@@ -67,7 +105,7 @@ export const DateTimePicker = ({
     return () => {
       form?.removeEventListener("reset", clear);
     };
-  }, [defaultTime]);
+  }, [defaultTime, defaultValue]);
 
   // An unfinished time leaves the field empty, so the form's required check stops the submit.
   const value =
@@ -86,9 +124,10 @@ export const DateTimePicker = ({
               type="button"
               id={id}
               ref={triggerRef}
+              disabled={disabled}
               data-invalid={invalid || undefined}
               aria-describedby={invalid ? `${id}-error` : undefined}
-              className="border-input bg-card focus-visible:border-ring focus-visible:ring-ring/50 data-invalid:border-destructive flex h-11 w-full items-center gap-2.5 rounded-lg border px-3.5 text-left text-base transition-colors outline-none focus-visible:ring-3"
+              className="border-input bg-card focus-visible:border-ring focus-visible:ring-ring/50 data-invalid:border-destructive flex h-11 w-full items-center gap-2.5 rounded-lg border px-3.5 text-left text-base transition-colors outline-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <CalendarDays
                 aria-hidden

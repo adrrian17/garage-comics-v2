@@ -1,4 +1,3 @@
-import { Alert, AlertDescription } from "@garage-comics/ui/components/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,12 +25,13 @@ import {
   EmptyTitle,
 } from "@garage-comics/ui/components/empty";
 import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "@garage-comics/ui/components/field";
-import { Input } from "@garage-comics/ui/components/input";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@garage-comics/ui/components/sheet";
 import {
   Table,
   TableBody,
@@ -42,61 +42,22 @@ import {
 } from "@garage-comics/ui/components/table";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import type { SubmitEvent } from "react";
 import { toast } from "sonner";
 
-import { DateTimePicker } from "@/components/date-time-picker";
+import { EditionForm } from "@/components/edition-form";
 import {
   activateEdition,
   createEdition,
   listEditions,
+  updateEdition,
 } from "@/functions/editions";
-import { EDITION_NAME_MAX_LENGTH, editionPhaseLabels } from "@/lib/edition";
+import { editionPhaseLabels } from "@/lib/edition";
 import { formatMxn, formatShortDateTime } from "@/lib/format";
 
 type Edition = Awaited<ReturnType<typeof listEditions>>[number];
 
-// The default times match how Editions are usually scheduled: a phase closes at the end of its last day.
-const dateFields = [
-  ["proposalsOpenAt", "Abren propuestas", "00:00"],
-  ["proposalsCloseAt", "Cierran propuestas", "23:59"],
-  ["salesOpenAt", "Abre la venta", "10:00"],
-  ["salesCloseAt", "Cierra la venta", "23:59"],
-] as const;
-
 const CreateEditionForm = () => {
   const router = useRouter();
-  const [failure, setFailure] = useState<string>();
-  const [isPending, setIsPending] = useState(false);
-
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    setIsPending(true);
-
-    const result = await createEdition({ data: new FormData(form) }).catch(
-      () => null
-    );
-
-    setIsPending(false);
-
-    if (result === null) {
-      setFailure("No pudimos crear la Edición. Intenta de nuevo.");
-
-      return;
-    }
-
-    if (result.status === "invalid") {
-      setFailure(result.message ?? "Revisa los datos e intenta de nuevo.");
-
-      return;
-    }
-
-    setFailure(undefined);
-    form.reset();
-    toast.success("Edición creada.");
-    await router.invalidate();
-  };
 
   return (
     <Card>
@@ -109,64 +70,62 @@ const CreateEditionForm = () => {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form
-          onSubmit={(event) => {
-            void handleSubmit(event);
+        <EditionForm
+          idPrefix="create"
+          submitLabel="Crear Edición"
+          pendingLabel="Creando…"
+          failureMessage="No pudimos crear la Edición. Intenta de nuevo."
+          submit={async (data) => await createEdition({ data })}
+          onSaved={async (form) => {
+            form.reset();
+            toast.success("Edición creada.");
+            await router.invalidate();
           }}
-        >
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="name">Nombre</FieldLabel>
-              <Input
-                id="name"
-                name="name"
-                placeholder="Edición 2027"
-                maxLength={EDITION_NAME_MAX_LENGTH}
-                required
-              />
-            </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {dateFields.map(([name, label, defaultTime]) => (
-                <Field key={name}>
-                  <FieldLabel htmlFor={name}>{label}</FieldLabel>
-                  <DateTimePicker
-                    id={name}
-                    name={name}
-                    defaultTime={defaultTime}
-                  />
-                </Field>
-              ))}
-            </div>
-            <Field>
-              <FieldLabel htmlFor="registrationPriceMxn">
-                Precio de la Inscripción (MXN)
-              </FieldLabel>
-              <Input
-                id="registrationPriceMxn"
-                name="registrationPriceMxn"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step={1}
-                required
-              />
-              <FieldDescription>
-                En pesos enteros. Debe cubrir los costos de Stripe Connect por
-                Autor.
-              </FieldDescription>
-            </Field>
-            {failure === undefined ? null : (
-              <Alert variant="destructive">
-                <AlertDescription>{failure}</AlertDescription>
-              </Alert>
-            )}
-            <Button type="submit" disabled={isPending} className="w-fit">
-              {isPending ? "Creando…" : "Crear Edición"}
-            </Button>
-          </FieldGroup>
-        </form>
+        />
       </CardContent>
     </Card>
+  );
+};
+
+const EditEdition = ({ edition }: { edition: Edition }) => {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger
+        render={
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={`Editar ${edition.name}`}
+          />
+        }
+      >
+        Editar
+      </SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>Editar {edition.name}</SheetTitle>
+          <SheetDescription>Horas de la Ciudad de México.</SheetDescription>
+        </SheetHeader>
+        <div className="px-4 pb-4">
+          <EditionForm
+            idPrefix="edit"
+            edition={edition}
+            submitLabel="Guardar cambios"
+            pendingLabel="Guardando…"
+            failureMessage="No pudimos guardar los cambios. Intenta de nuevo."
+            submit={async (data) => await updateEdition({ data })}
+            onSaved={async () => {
+              setOpen(false);
+              toast.success("Guardamos los cambios.");
+              await router.invalidate();
+            }}
+          />
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 };
 
@@ -244,22 +203,27 @@ const EditionsTable = ({ editions }: { editions: Edition[] }) => (
           <TableCell>{edition.name}</TableCell>
           <TableCell>{editionPhaseLabels[edition.phase]}</TableCell>
           <TableCell className="whitespace-nowrap">
-            {formatShortDateTime(edition.proposalsOpenAt)} –{" "}
+            {formatShortDateTime(edition.proposalsOpenAt)} –
+            <br />
             {formatShortDateTime(edition.proposalsCloseAt)}
           </TableCell>
           <TableCell className="whitespace-nowrap">
-            {formatShortDateTime(edition.salesOpenAt)} –{" "}
+            {formatShortDateTime(edition.salesOpenAt)} –
+            <br />
             {formatShortDateTime(edition.salesCloseAt)}
           </TableCell>
           <TableCell className="text-right">
             {formatMxn(edition.registrationPriceMxn)}
           </TableCell>
-          <TableCell className="text-right">
-            {edition.isActive ? (
-              <Badge>Activa</Badge>
-            ) : (
-              <ActivateEdition edition={edition} />
-            )}
+          <TableCell>
+            <div className="flex items-center justify-end gap-2">
+              <EditEdition edition={edition} />
+              {edition.isActive ? (
+                <Badge>Activa</Badge>
+              ) : (
+                <ActivateEdition edition={edition} />
+              )}
+            </div>
           </TableCell>
         </TableRow>
       ))}

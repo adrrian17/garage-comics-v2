@@ -6,7 +6,11 @@ import { z } from "zod";
 
 import { adminMiddleware } from "@/functions/admin-middleware";
 import { editionInput, editionPhase } from "@/lib/edition";
-import { findActiveEdition } from "@/server/editions";
+import {
+  findActiveEdition,
+  findEditionLocks,
+  updateEditionUnlessLocked,
+} from "@/server/editions";
 import { createDatabase } from "@/server/services";
 
 const loadActiveEdition = async () => {
@@ -45,14 +49,20 @@ export const listEditions = createServerFn({ method: "GET" })
   .handler(async () => {
     const now = new Date();
 
-    const editions = await createDatabase()
-      .select()
-      .from(edition)
-      .orderBy(desc(edition.proposalsOpenAt));
+    const db = createDatabase();
+
+    const [editions, locks] = await Promise.all([
+      db.select().from(edition).orderBy(desc(edition.proposalsOpenAt)),
+      findEditionLocks(db),
+    ]);
 
     return editions.map((item) => ({
       ...item,
       phase: editionPhase(item, now),
+      locks: {
+        dates: locks.withOrders.has(item.id),
+        price: locks.withAcceptedProposals.has(item.id),
+      },
     }));
   });
 
@@ -72,6 +82,29 @@ export const createEdition = createServerFn({ method: "POST" })
     await createDatabase().insert(edition).values(data.data);
 
     return { status: "created" as const };
+  });
+
+export const updateEdition = createServerFn({ method: "POST" })
+  .middleware([adminMiddleware])
+  .validator((data: FormData) => ({
+    id: z.string().min(1).safeParse(data.get("id")),
+    fields: editionInput.safeParse(Object.fromEntries(data)),
+  }))
+  .handler(async ({ data }) => {
+    if (!data.id.success || !data.fields.success) {
+      return {
+        status: "invalid" as const,
+        message: data.fields.error?.issues[0]?.message,
+      };
+    }
+
+    const saved = await updateEditionUnlessLocked(
+      createDatabase(),
+      data.id.data,
+      data.fields.data
+    );
+
+    return { status: saved ? ("updated" as const) : ("locked" as const) };
   });
 
 export const activateEdition = createServerFn({ method: "POST" })
