@@ -4,6 +4,7 @@ import type { Collaborator } from "@garage-comics/db/schema/comics";
 import { editionComic } from "@garage-comics/db/schema/comics";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 
+import { authorPhotoUrl } from "@/lib/author-photo";
 import { editionPhase } from "@/lib/edition";
 import { findActiveEdition } from "@/server/editions";
 
@@ -16,7 +17,12 @@ export interface SellableComic {
   priceMxn: number;
   pageCount: number;
   hasCover: boolean;
-  author: { slug: string; displayName: string; role: string };
+  author: {
+    slug: string;
+    displayName: string;
+    role: string;
+    photoUrl: string | null;
+  };
   /** Credited people without an account; the Author enters their names, roles and links for the public to see. */
   collaborators: Collaborator[];
 }
@@ -57,6 +63,7 @@ export const sellableComics = async (
       slug: authorProfile.slug,
       displayName: authorProfile.displayName,
       role: authorProfile.role,
+      photoUpdatedAt: authorProfile.photoUpdatedAt,
     })
     .from(editionComic)
     // No join on `registration`: Admins sell without one.
@@ -79,10 +86,17 @@ export const sellableComics = async (
   return {
     status: "open",
     edition: { id: edition.id, name: edition.name },
-    comics: rows.map(({ hasCover, slug, displayName, role, ...comic }) => ({
-      ...comic,
-      hasCover: Boolean(hasCover),
-      author: { slug, displayName, role },
-    })),
+    comics: rows.map(
+      ({ hasCover, slug, displayName, role, photoUpdatedAt, ...comic }) => ({
+        ...comic,
+        hasCover: Boolean(hasCover),
+        author: {
+          slug,
+          displayName,
+          role,
+          photoUrl: authorPhotoUrl(slug, photoUpdatedAt),
+        },
+      })
+    ),
   };
 };

@@ -39,6 +39,7 @@ import { Route as AutoresSlugRouteImport } from './routes/autores.$slug'
 import { Route as ComicsComicIdRouteImport } from './routes/comics.$comicId'
 import { Route as CompraListaRouteImport } from './routes/compra.lista'
 import { Route as DescargasDownloadLinkIdRouteImport } from './routes/descargas.$downloadLinkId'
+import { Route as FotosSlugRouteImport } from './routes/fotos.$slug'
 import { Route as InscripcionProposalIdRouteImport } from './routes/inscripcion.$proposalId'
 import { Route as PortadasComicIdRouteImport } from './routes/portadas.$comicId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -196,6 +197,11 @@ const DescargasDownloadLinkIdRoute = DescargasDownloadLinkIdRouteImport.update({
   path: '/descargas/$downloadLinkId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FotosSlugRoute = FotosSlugRouteImport.update({
+  id: '/fotos/$slug',
+  path: '/fotos/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InscripcionProposalIdRoute = InscripcionProposalIdRouteImport.update({
   id: '/inscripcion/$proposalId',
   path: '/inscripcion/$proposalId',
@@ -256,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/comics/$comicId': typeof ComicsComicIdRoute
   '/compra/lista': typeof CompraListaRoute
   '/descargas/$downloadLinkId': typeof DescargasDownloadLinkIdRoute
+  '/fotos/$slug': typeof FotosSlugRoute
   '/inscripcion/$proposalId': typeof InscripcionProposalIdRoute
   '/portadas/$comicId': typeof PortadasComicIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -292,6 +299,7 @@ export interface FileRoutesByTo {
   '/comics/$comicId': typeof ComicsComicIdRoute
   '/compra/lista': typeof CompraListaRoute
   '/descargas/$downloadLinkId': typeof DescargasDownloadLinkIdRoute
+  '/fotos/$slug': typeof FotosSlugRoute
   '/inscripcion/$proposalId': typeof InscripcionProposalIdRoute
   '/portadas/$comicId': typeof PortadasComicIdRoute
   '/admin': typeof AdminIndexRoute
@@ -331,6 +339,7 @@ export interface FileRoutesById {
   '/comics/$comicId': typeof ComicsComicIdRoute
   '/compra/lista': typeof CompraListaRoute
   '/descargas/$downloadLinkId': typeof DescargasDownloadLinkIdRoute
+  '/fotos/$slug': typeof FotosSlugRoute
   '/inscripcion/$proposalId': typeof InscripcionProposalIdRoute
   '/portadas/$comicId': typeof PortadasComicIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -371,6 +380,7 @@ export interface FileRouteTypes {
     | '/comics/$comicId'
     | '/compra/lista'
     | '/descargas/$downloadLinkId'
+    | '/fotos/$slug'
     | '/inscripcion/$proposalId'
     | '/portadas/$comicId'
     | '/admin/'
@@ -407,6 +417,7 @@ export interface FileRouteTypes {
     | '/comics/$comicId'
     | '/compra/lista'
     | '/descargas/$downloadLinkId'
+    | '/fotos/$slug'
     | '/inscripcion/$proposalId'
     | '/portadas/$comicId'
     | '/admin'
@@ -445,6 +456,7 @@ export interface FileRouteTypes {
     | '/comics/$comicId'
     | '/compra/lista'
     | '/descargas/$downloadLinkId'
+    | '/fotos/$slug'
     | '/inscripcion/$proposalId'
     | '/portadas/$comicId'
     | '/admin/'
@@ -470,6 +482,7 @@ export interface RootRouteChildren {
   ComicsComicIdRoute: typeof ComicsComicIdRoute
   CompraListaRoute: typeof CompraListaRoute
   DescargasDownloadLinkIdRoute: typeof DescargasDownloadLinkIdRoute
+  FotosSlugRoute: typeof FotosSlugRoute
   InscripcionProposalIdRoute: typeof InscripcionProposalIdRoute
   PortadasComicIdRoute: typeof PortadasComicIdRoute
   AutoresIndexRoute: typeof AutoresIndexRoute
@@ -691,6 +704,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DescargasDownloadLinkIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fotos/$slug': {
+      id: '/fotos/$slug'
+      path: '/fotos/$slug'
+      fullPath: '/fotos/$slug'
+      preLoaderRoute: typeof FotosSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/inscripcion/$proposalId': {
       id: '/inscripcion/$proposalId'
       path: '/inscripcion/$proposalId'
@@ -802,6 +822,7 @@ const rootRouteChildren: RootRouteChildren = {
   ComicsComicIdRoute: ComicsComicIdRoute,
   CompraListaRoute: CompraListaRoute,
   DescargasDownloadLinkIdRoute: DescargasDownloadLinkIdRoute,
+  FotosSlugRoute: FotosSlugRoute,
   InscripcionProposalIdRoute: InscripcionProposalIdRoute,
   PortadasComicIdRoute: PortadasComicIdRoute,
   AutoresIndexRoute: AutoresIndexRoute,

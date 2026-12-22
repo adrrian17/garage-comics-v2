@@ -36,9 +36,11 @@ export const isBlankProfile = (profile: {
   xUrl: string | null;
   facebookUrl: string | null;
   portfolioUrl: string | null;
+  photoUrl: string | null;
 }) =>
   profile.role === "" &&
   profile.bio === "" &&
+  profile.photoUrl === null &&
   [
     profile.instagramUrl,
     profile.xUrl,

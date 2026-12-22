@@ -93,10 +93,10 @@ const isWebp = (head: Uint8Array) =>
   startsWith(head, RIFF_SIGNATURE) &&
   startsWith(head, WEBP_SIGNATURE, WEBP_OFFSET);
 
+export const isJpeg = (head: Uint8Array) => startsWith(head, JPEG_SIGNATURE);
+
 const isCoverImage = (head: Uint8Array) =>
-  startsWith(head, PNG_SIGNATURE) ||
-  startsWith(head, JPEG_SIGNATURE) ||
-  isWebp(head);
+  startsWith(head, PNG_SIGNATURE) || isJpeg(head) || isWebp(head);
 
 /** Whether the first bytes of a file are what its kind claims; the name and the declared type prove nothing. */
 export const sniffMatches = (kind: UploadKind, head: Uint8Array) =>
