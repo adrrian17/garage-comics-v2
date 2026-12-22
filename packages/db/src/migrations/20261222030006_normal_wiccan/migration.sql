@@ -1,0 +1,1 @@
+ALTER TABLE `author_profile` ADD `photo_updated_at` integer;

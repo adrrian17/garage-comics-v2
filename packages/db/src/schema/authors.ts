@@ -1,4 +1,9 @@
-import { sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import {
+  integer,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 
 import { user } from "./auth";
 
@@ -26,6 +31,8 @@ export const authorProfile = sqliteTable(
     xUrl: text("x_url"),
     facebookUrl: text("facebook_url"),
     portfolioUrl: text("portfolio_url"),
+    // When the photo at `authors/<user id>/photo` was last replaced; null means no photo. It versions the public URL.
+    photoUpdatedAt: integer("photo_updated_at", { mode: "timestamp_ms" }),
     // The Author's Stripe Connect account, created on their first visit to the payouts page.
     stripeAccountId: text("stripe_account_id"),
     // The last status seen on the payouts page; null means it was never checked. The catalog sells only `ready` Authors.

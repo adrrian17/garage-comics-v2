@@ -34,6 +34,7 @@ Each feature file has an H1, one paragraph about user-visible behavior, then exa
 - [Proposal form](proposal.md) covers `/propuesta`: closed state and the open form.
 - [Storefront](storefront.md) covers `/`, `/catalogo`, `/autores` and `/carrito` and how they follow the active Edition.
 - [Review of Proposals and comics](review.md) covers `/admin/propuestas` and `/admin/comics`. Unreachable locally: needs a submitted Proposal and an Author's comic.
+- [Author profile and photo (Admin)](author-profile.md) covers `/admin/perfil`: the profile photo panel and the public Author page.
 - [Checkout and downloads](checkout-downloads.md) covers `/carrito`, `/compra/lista` and `/descargas/$id`. Unreachable locally: needs a comic on sale and Docker.
 
-Also routed and not mapped: the Author panel (`/autor/*`, `/admin/mis-*`, `/admin/perfil`, `/admin/pagos`), `/inscripcion/$proposalId`, `/admin/compras`, `/admin/envios`, `/admin/administradores`, and the static pages `/reglas` and `/faqs`. Map them when a change touches them.
+Also routed and not mapped: the Author panel (`/autor/*`, `/admin/mis-*`, `/admin/pagos`), `/inscripcion/$proposalId`, `/admin/compras`, `/admin/envios`, `/admin/administradores`, and the static pages `/reglas` and `/faqs`. Map them when a change touches them.

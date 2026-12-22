@@ -13,6 +13,7 @@ import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { toast } from "sonner";
 
+import { AuthorPhotoPanel } from "@/components/author-photo-panel";
 import type { getAuthorProfile } from "@/functions/authors";
 import { saveAuthorProfile } from "@/functions/authors";
 import { BIO_MAX_LENGTH, ROLE_MAX_LENGTH } from "@/lib/author";
@@ -73,72 +74,78 @@ export const AuthorProfileForm = ({ profile }: { profile: Profile }) => {
   };
 
   return (
-    <form
-      className="panel max-w-2xl p-6 sm:p-8"
-      onSubmit={(event) => {
-        void handleSubmit(event);
-      }}
-    >
-      <FieldGroup>
-        <Field>
-          <FieldLabel htmlFor="displayName">Nombre público</FieldLabel>
-          <Input
-            id="displayName"
-            name="displayName"
-            autoComplete="name"
-            maxLength={NAME_MAX_LENGTH}
-            defaultValue={profile.displayName}
-            required
+    <>
+      <AuthorPhotoPanel
+        displayName={profile.displayName}
+        photoUrl={profile.photoUrl}
+      />
+      <form
+        className="panel max-w-2xl p-6 sm:p-8"
+        onSubmit={(event) => {
+          void handleSubmit(event);
+        }}
+      >
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="displayName">Nombre público</FieldLabel>
+            <Input
+              id="displayName"
+              name="displayName"
+              autoComplete="name"
+              maxLength={NAME_MAX_LENGTH}
+              defaultValue={profile.displayName}
+              required
+            />
+            <FieldDescription>
+              Es el nombre que verán los lectores en tu página.
+            </FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="role">A qué te dedicas</FieldLabel>
+            <Input
+              id="role"
+              name="role"
+              maxLength={ROLE_MAX_LENGTH}
+              placeholder="Guionista, ilustradora, colorista…"
+              defaultValue={profile.role}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="bio">Sobre ti</FieldLabel>
+            <Textarea
+              id="bio"
+              name="bio"
+              rows={6}
+              maxLength={BIO_MAX_LENGTH}
+              defaultValue={profile.bio}
+            />
+          </Field>
+          <LinkField
+            name="instagramUrl"
+            label="Instagram"
+            defaultValue={profile.instagramUrl}
           />
-          <FieldDescription>
-            Es el nombre que verán los lectores en tu página.
-          </FieldDescription>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="role">A qué te dedicas</FieldLabel>
-          <Input
-            id="role"
-            name="role"
-            maxLength={ROLE_MAX_LENGTH}
-            placeholder="Guionista, ilustradora, colorista…"
-            defaultValue={profile.role}
+          <LinkField name="xUrl" label="X" defaultValue={profile.xUrl} />
+          <LinkField
+            name="facebookUrl"
+            label="Facebook"
+            defaultValue={profile.facebookUrl}
           />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="bio">Sobre ti</FieldLabel>
-          <Textarea
-            id="bio"
-            name="bio"
-            rows={6}
-            maxLength={BIO_MAX_LENGTH}
-            defaultValue={profile.bio}
+          <LinkField
+            name="portfolioUrl"
+            label="Portafolio"
+            defaultValue={profile.portfolioUrl}
           />
-        </Field>
-        <LinkField
-          name="instagramUrl"
-          label="Instagram"
-          defaultValue={profile.instagramUrl}
-        />
-        <LinkField name="xUrl" label="X" defaultValue={profile.xUrl} />
-        <LinkField
-          name="facebookUrl"
-          label="Facebook"
-          defaultValue={profile.facebookUrl}
-        />
-        <LinkField
-          name="portfolioUrl"
-          label="Portafolio"
-          defaultValue={profile.portfolioUrl}
-        />
-        {failure === null ? null : (
-          <Alert variant="destructive">
-            <AlertDescription>{failure}</AlertDescription>
-          </Alert>
-        )}
-        <Button type="submit" className="w-fit" disabled={isPending}>
-          {isPending ? "Guardando…" : "Guardar perfil"}
-        </Button>
-      </FieldGroup>
-    </form>
+          {failure === null ? null : (
+            <Alert variant="destructive">
+              <AlertDescription>{failure}</AlertDescription>
+            </Alert>
+          )}
+          <Button type="submit" className="w-fit" disabled={isPending}>
+            {isPending ? "Guardando…" : "Guardar perfil"}
+          </Button>
+        </FieldGroup>
+      </form>
+    </>
   );
 };

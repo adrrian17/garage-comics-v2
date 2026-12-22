@@ -1,12 +1,12 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
+import { AuthorAvatar } from "@/components/author-avatar";
 import { ComicCover } from "@/components/comic-grid";
 import { SectionRule, pageHeadingClass } from "@/components/page-intro";
 import { SalesClosed } from "@/components/sales-closed";
 import { getAuthorsPage } from "@/functions/authors";
 import { getActiveEdition } from "@/functions/editions";
-import { initials } from "@/lib/author";
 
 type ListedAuthor = Extract<
   Awaited<ReturnType<typeof getAuthorsPage>>,
@@ -31,12 +31,11 @@ const AuthorRow = ({ author }: { author: ListedAuthor }) => {
         params={{ slug: author.slug }}
         className="group/author focus-visible:ring-ring/50 grid grid-cols-[auto_1fr] items-center gap-x-5 gap-y-5 rounded-sm py-6 outline-none focus-visible:ring-3 sm:grid-cols-[auto_1fr_auto_auto] sm:gap-x-8 sm:py-8"
       >
-        <span
-          aria-hidden
-          className="seal bg-print text-print-foreground font-display grid size-16 place-items-center text-xl font-semibold tracking-tight transition-transform duration-300 group-hover/author:rotate-12 motion-reduce:transition-none sm:size-20 sm:text-2xl"
-        >
-          {initials(author.displayName)}
-        </span>
+        <AuthorAvatar
+          name={author.displayName}
+          photoUrl={author.photoUrl}
+          className="size-16 text-xl transition-transform duration-300 group-hover/author:rotate-12 motion-reduce:transition-none sm:size-20 sm:text-2xl"
+        />
         <span className="flex min-w-0 flex-col gap-1">
           <span className="font-display decoration-print text-2xl leading-tight font-semibold tracking-tight text-balance wrap-anywhere decoration-2 underline-offset-4 group-hover/author:underline sm:text-3xl">
             {author.displayName}

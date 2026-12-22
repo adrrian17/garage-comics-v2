@@ -87,6 +87,7 @@ describe(isBlankProfile, () => {
     xUrl: null,
     facebookUrl: null,
     portfolioUrl: null,
+    photoUrl: null,
   };
 
   it("is blank with only a name", () => {
@@ -97,6 +98,7 @@ describe(isBlankProfile, () => {
     { role: "Guionista" },
     { bio: "Hago cómics." },
     { portfolioUrl: "https://ana.example.com" },
+    { photoUrl: "/fotos/ana-lopez?v=1000" },
   ])("is not blank with %j", (filled) => {
     expect(isBlankProfile({ ...blank, ...filled })).toBeFalsy();
   });

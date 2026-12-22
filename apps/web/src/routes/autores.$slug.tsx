@@ -7,10 +7,11 @@ import {
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
+import { AuthorAvatar } from "@/components/author-avatar";
 import { ComicGrid } from "@/components/comic-grid";
 import { SectionRule } from "@/components/page-intro";
 import { getAuthorPage } from "@/functions/authors";
-import { initials, isBlankProfile } from "@/lib/author";
+import { isBlankProfile } from "@/lib/author";
 
 const BIO_DESCRIPTION_LENGTH = 160;
 
@@ -27,12 +28,11 @@ const AuthorPage = () => {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pt-10 pb-20 sm:px-6 sm:pt-16 lg:pb-28">
       <header className="grid gap-8 sm:grid-cols-[auto_1fr] sm:gap-10 lg:gap-14">
-        <div
-          aria-hidden
-          className="seal bg-print text-print-foreground font-display grid size-28 place-items-center text-4xl font-semibold tracking-tight sm:size-40 sm:text-6xl lg:size-48"
-        >
-          {initials(author.displayName)}
-        </div>
+        <AuthorAvatar
+          name={author.displayName}
+          photoUrl={author.photoUrl}
+          className="size-28 text-4xl sm:size-40 sm:text-6xl lg:size-48"
+        />
         <div className="flex min-w-0 flex-col justify-end gap-5">
           <div>
             {author.role === "" ? null : (
