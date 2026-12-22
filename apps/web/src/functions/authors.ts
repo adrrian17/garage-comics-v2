@@ -2,6 +2,7 @@ import { authorProfile } from "@garage-comics/db/schema/authors";
 import { edition, registration } from "@garage-comics/db/schema/editions";
 import { createServerFn } from "@tanstack/react-start";
 import { desc, eq } from "drizzle-orm";
+import { log } from "evlog";
 import { z } from "zod";
 
 import { authorMiddleware } from "@/functions/author-middleware";
@@ -133,12 +134,21 @@ export const removeAuthorPhoto = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const userId = context.session.user.id;
 
-    // The column goes first: a crash between the two steps leaves an unreachable object, never a page pointing at nothing.
+    // The column goes first: once it is null no reader can reach the photo, so the removal is done even if the delete fails.
     await createDatabase()
       .update(authorProfile)
       .set({ photoUpdatedAt: null })
       .where(eq(authorProfile.userId, userId));
-    await deleteAuthorPhoto(userId);
+
+    try {
+      await deleteAuthorPhoto(userId);
+    } catch (error) {
+      log.error({
+        action: "delete_author_photo",
+        userId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
 
     return { status: "removed" as const };
   });

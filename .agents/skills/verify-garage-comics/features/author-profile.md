@@ -26,7 +26,7 @@ Preconditions:
 - **Upload.** `$V ab upload "#photo" /tmp/verify-garage-comics/photo.png` (the file input has the id `photo`). Wait for `Guardamos tu foto.`, run `$V settle` and `$V shot author-profile uploaded`. `Quitar foto` now shows.
 - **Stored row.** `$V sql "select slug, photo_updated_at from author_profile"` shows a number for the Admin's row.
 - **Public page.** Open `Ver mi página pública`. The header shows an `img` with `src` `/fotos/<slug>?v=<number>` and no initials. `$V ab open https://garage-comics.localhost/fotos/<slug>` answers a JPEG with `cache-control: public, max-age=86400`.
-- **Replace.** Upload a different image. `photo_updated_at` grows and the `v=` number changes.
+- **Replace.** Open `/admin/perfil` again and wait for hydration. Upload a different image. `photo_updated_at` grows and the `v=` number changes.
 - **Remove.** Click `Quitar foto`, wait for `Quitamos tu foto.` and `$V settle`. `photo_updated_at` is null, the button is gone and `/fotos/<slug>` answers 404.
 - **Invalid.** Upload `nota.png`; the toast reads `No pudimos leer esa imagen. Prueba con un archivo PNG, JPG o WebP.` and the row does not change.
 
